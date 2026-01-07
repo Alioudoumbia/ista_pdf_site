@@ -63,37 +63,59 @@ class Categorie(models.Model):
         verbose_name_plural = "Catégories"
 
 class Document(models.Model):
-    titre = models.CharField(max_length=200)
+    titre = models.CharField(max_length=300)
     description = models.TextField(blank=True)
     fichier_pdf = models.FileField(
-        upload_to='documents/%Y/%m/',
+        upload_to='documents/pdfs/%Y/%m/%d/',
         validators=[FileExtensionValidator(allowed_extensions=['pdf'])]
     )
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='documents')
-    enseignant = models.ForeignKey(Enseignant, on_delete=models.SET_NULL, null=True, blank=True)
-    annee = models.ForeignKey(Annee, on_delete=models.SET_NULL, null=True)
-    categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True)
+    enseignant = models.ForeignKey(Enseignant, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
+    annee = models.ForeignKey(Annee, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
+    categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
     
     date_upload = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
     nombre_vues = models.PositiveIntegerField(default=0)
-    taille_fichier = models.CharField(max_length=50, blank=True, editable=False)
+    taille_fichier = models.PositiveIntegerField(default=0, help_text="Taille en octets")
+    nombre_pages = models.PositiveIntegerField(default=0)
+    est_public = models.BooleanField(default=True)
+    mots_cles = models.CharField(max_length=500, blank=True, help_text="Mots-clés séparés par des virgules")
+    upload_par = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, related_name='documents_uploades')
 
     def __str__(self):
         return self.titre
 
     def save(self, *args, **kwargs):
         if self.fichier_pdf:
-            # Calculate file size
             try:
-                self.taille_fichier = f"{self.fichier_pdf.size / 1024 / 1024:.2f} MB"
-            except:
+                self.taille_fichier = self.fichier_pdf.size
+            except Exception:
                 pass
         super().save(*args, **kwargs)
+
+    @property
+    def taille_formattee(self):
+        if self.taille_fichier < 1024:
+            return f"{self.taille_fichier} o"
+        elif self.taille_fichier < 1048576:
+            return f"{self.taille_fichier / 1024:.1f} KB"
+        else:
+            return f"{self.taille_fichier / 1048576:.1f} MB"
+
+    @property
+    def extension(self):
+        return os.path.splitext(self.fichier_pdf.name)[1].lower()
 
     class Meta:
         verbose_name = "Document PDF"
         verbose_name_plural = "Documents PDF"
         ordering = ['-date_upload']
+        indexes = [
+            models.Index(fields=['-date_upload']),
+            models.Index(fields=['module']),
+            models.Index(fields=['categorie']),
+        ]
 
 class Telechargement(models.Model):
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='telechargements')
@@ -108,3 +130,15 @@ class Telechargement(models.Model):
         ordering = ['-date_telechargement']
         verbose_name = "Téléchargement"
         verbose_name_plural = "Téléchargements"
+
+class Consultation(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='consultations')
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    user_agent = models.TextField(blank=True)
+    date_consultation = models.DateTimeField(auto_now_add=True)
+    duree = models.PositiveIntegerField(default=0, help_text="Durée en secondes")
+
+    class Meta:
+        ordering = ['-date_consultation']
+        verbose_name = "Consultation"
+        verbose_name_plural = "Consultations"
