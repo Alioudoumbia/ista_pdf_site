@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
+from django.urls import reverse
 import os
 
 class Filiere(models.Model):
@@ -106,6 +107,9 @@ class Document(models.Model):
     @property
     def extension(self):
         return os.path.splitext(self.fichier_pdf.name)[1].lower()
+
+    def get_absolute_url(self):
+        return reverse('documents:document_detail', kwargs={'pk': self.pk})
 
     class Meta:
         verbose_name = "Document PDF"

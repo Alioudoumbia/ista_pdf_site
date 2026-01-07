@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ module.nom }}</h1>
+  <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">Filière: {{ module.filiere.nom }}</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for doc in documents %}
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <h2 class="font-semibold text-gray-900 dark:text-white"><a href="{{ doc.get_absolute_url }}">{{ doc.titre }}</a></h2>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{% if doc.categorie %}{{ doc.categorie.nom }}{% endif %}</p>
+    </div>
+    {% empty %}
+    <p class="text-gray-600 dark:text-gray-400">Aucun document pour ce module.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
