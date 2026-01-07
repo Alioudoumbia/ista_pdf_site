@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <nav class="flex mb-8" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-4">
+            <li>
+                <div>
+                    <a href="{% url 'documents:home' %}" class="text-gray-400 hover:text-gray-500">
+                        <i class="fas fa-home"></i>
+                        <span class="sr-only">Accueil</span>
+                    </a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-300 flex-shrink-0 text-xs"></i>
+                    <a href="{% url 'documents:document_list' %}" class="ml-4 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Documents</a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-300 flex-shrink-0 text-xs"></i>
+                    <a href="{% url 'documents:document_list' %}?module={{ document.module.id }}" class="ml-4 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">{{ document.module.nom }}</a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-300 flex-shrink-0 text-xs"></i>
+                    <span class="ml-4 text-sm font-medium text-gray-500 dark:text-gray-400" aria-current="page">{{ document.titre|truncatechars:30 }}</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="lg:grid lg:grid-cols-3 lg:gap-8">
+        <!-- Main Content (PDF Viewer) -->
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-8">
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
+                    <h2 class="text-lg font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-file-pdf text-red-500"></i> Aperçu du document
+                    </h2>
+                    <a href="{{ document.fichier_pdf.url }}" download class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-primary-700 bg-primary-100 hover:bg-primary-200 dark:bg-primary-900 dark:text-primary-200 dark:hover:bg-primary-800 transition-colors">
+                        <i class="fas fa-download mr-1.5"></i> Télécharger
+                    </a>
+                </div>
+                <div class="aspect-w-16 aspect-h-9 h-[600px] bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
+                    <iframe src="{{ document.fichier_pdf.url }}" class="w-full h-full" title="PDF Viewer">
+                        <p>Votre navigateur ne supporte pas l'affichage des PDF. <a href="{{ document.fichier_pdf.url }}">Téléchargez-le ici</a>.</p>
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Description & Details -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden p-6 mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ document.titre }}</h1>
+                
+                <div class="prose dark:prose-invert max-w-none mb-6 text-gray-600 dark:text-gray-300">
+                    {{ document.description|linebreaks|default:"Aucune description disponible." }}
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-gray-100 dark:border-gray-700">
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Module</span>
+                        <span class="block mt-1 text-sm text-gray-900 dark:text-white font-medium">{{ document.module.nom }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Filière</span>
+                        <span class="block mt-1 text-sm text-gray-900 dark:text-white font-medium">{{ document.module.filiere.nom }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Enseignant</span>
+                        <span class="block mt-1 text-sm text-gray-900 dark:text-white font-medium">{{ document.enseignant.nom }} {{ document.enseignant.prenom }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Année</span>
+                        <span class="block mt-1 text-sm text-gray-900 dark:text-white font-medium">{{ document.annee.titre|default:"-" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar (Stats & Related) -->
+        <div class="space-y-6">
+            <!-- File Info Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Informations Fichier</h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-gray-500 dark:text-gray-400">Taille</dt>
+                        <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.taille_fichier|default:"Unknown" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-gray-500 dark:text-gray-400">Catégorie</dt>
+                        <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.categorie.nom }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-gray-500 dark:text-gray-400">Vues</dt>
+                        <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.nombre_vues }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-gray-500 dark:text-gray-400">Date d'ajout</dt>
+                        <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.date_upload|date:"d/m/Y" }}</dd>
+                    </div>
+                </dl>
+                <div class="mt-6">
+                    <a href="{{ document.fichier_pdf.url }}" download class="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                        Télécharger le PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Related Documents -->
+            {% if related_documents %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Dans le même module</h3>
+                <div class="space-y-4">
+                    {% for related in related_documents %}
+                    <a href="{% url 'core:document_detail' pk=related.pk %}" class="block group">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <span class="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 group-hover:bg-primary-100 group-hover:text-primary-600 transition-colors">
+                                    <i class="fas fa-file-pdf"></i>
+                                </span>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary-600 transition-colors line-clamp-2">{{ related.titre }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ related.date_upload|date:"d M Y" }}</p>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
