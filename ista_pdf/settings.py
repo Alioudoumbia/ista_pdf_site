@@ -75,10 +75,15 @@ DATABASES = {
     } 
 } 
 
-# Use PostgreSQL in production 
-if os.getenv('DATABASE_URL'): 
-    import dj_database_url 
-    DATABASES['default'] = dj_database_url.config(conn_max_age=600, ssl_require=True) 
+# Use DATABASE_URL if provided (handle sqlite/postgres appropriately)
+db_url = os.getenv('DATABASE_URL')
+if db_url:
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.parse(
+        db_url,
+        conn_max_age=600,
+        ssl_require=('postgres' in db_url or 'postgresql' in db_url)
+    )
 
 AUTH_PASSWORD_VALIDATORS = [ 
     { 

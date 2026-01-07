@@ -94,3 +94,17 @@ class Document(models.Model):
         verbose_name = "Document PDF"
         verbose_name_plural = "Documents PDF"
         ordering = ['-date_upload']
+
+class Telechargement(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='telechargements')
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    user_agent = models.TextField(blank=True)
+    date_telechargement = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Téléchargement de {self.document.titre} le {self.date_telechargement:%Y-%m-%d %H:%M}"
+
+    class Meta:
+        ordering = ['-date_telechargement']
+        verbose_name = "Téléchargement"
+        verbose_name_plural = "Téléchargements"
