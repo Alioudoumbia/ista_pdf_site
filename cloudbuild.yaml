@@ -1,0 +1,29 @@
+steps:
+  # 1. Construire l'image Docker
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/ista-pdf-site', '.']
+
+  # 2. Pousser l'image vers Google Container Registry (GCR)
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/ista-pdf-site']
+
+  # 3. Déployer sur Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'ista-pdf-site'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/ista-pdf-site'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      # Décommentez et configurez les variables ci-dessous pour la production
+      # - '--set-env-vars'
+      # - 'DEBUG=False,SECRET_KEY=votre_cle_secrete_prod,ALLOWED_HOSTS=*'
+
+images:
+  - 'gcr.io/$PROJECT_ID/ista-pdf-site'
