@@ -52,7 +52,7 @@
                     <select name="annee" onchange="this.form.submit()" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md border">
                         <option value="">Toutes les années</option>
                         {% for annee in annees %}
-                        <option value="{{ annee.id }}" {% if request.GET.annee|add:"0" == annee.id %}selected{% endif %}>{{ annee.titre }}</option>
+                        <option value="{{ annee.id }}" {% if request.GET.annee|add:"0" == annee.id %}selected{% endif %}>{{ annee.annee }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -88,8 +88,8 @@
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
                                 {{ doc.categorie.nom|default:"Document" }}
                             </span>
-                            {% if doc.annee %}
-                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ doc.annee.titre }}</span>
+                            {% if doc.annee_scolaire %}
+                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ doc.annee_scolaire.annee }}</span>
                             {% endif %}
                         </div>
                         <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">

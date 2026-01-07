@@ -1,6 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from .models import Document, Categorie, Module, Filiere, Enseignant, Annee
+from .models import Document, CategorieDocument, Module, Filiere, Enseignant, AnneeScolaire
 import os
 
 class DocumentUploadForm(forms.ModelForm):
@@ -8,7 +8,7 @@ class DocumentUploadForm(forms.ModelForm):
         model = Document
         fields = [
             'titre', 'description', 'fichier_pdf', 'module',
-            'enseignant', 'annee', 'categorie', 'mots_cles', 'est_public'
+            'enseignant', 'annee_scolaire', 'categorie', 'mots_cles', 'est_public'
         ]
         widgets = {
             'description': forms.Textarea(attrs={'rows': 4}),
@@ -53,14 +53,14 @@ class DocumentFilterForm(forms.Form):
     )
     
     categorie = forms.ModelChoiceField(
-        queryset=Categorie.objects.all(),
+        queryset=CategorieDocument.objects.all(),
         required=False,
         empty_label="Toutes les catégories",
         label="Catégorie"
     )
     
     annee = forms.ModelChoiceField(
-        queryset=Annee.objects.all(),
+        queryset=AnneeScolaire.objects.all(),
         required=False,
         empty_label="Toutes les années",
         label="Année scolaire"
@@ -100,7 +100,7 @@ class BatchUploadForm(forms.Form):
     )
     
     categorie = forms.ModelChoiceField(
-        queryset=Categorie.objects.all(),
+        queryset=CategorieDocument.objects.all(),
         required=True,
         label="Catégorie par défaut"
     )

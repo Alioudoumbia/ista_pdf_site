@@ -10,7 +10,7 @@ from django.views.decorators.cache import cache_page
 from django.views.decorators.vary import vary_on_cookie
 from django.urls import reverse, reverse_lazy
 import json
-from .models import Document, Filiere, Module, Categorie, Annee, Enseignant
+from .models import Document, Filiere, Module, CategorieDocument, AnneeScolaire, Enseignant
 from .forms import DocumentUploadForm, DocumentFilterForm
 
 class HomeView(TemplateView):
@@ -19,9 +19,9 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['total_documents'] = Document.objects.count()
-        context['latest_documents'] = Document.objects.select_related('module', 'annee').order_by('-date_upload')[:6]
+        context['latest_documents'] = Document.objects.select_related('module', 'annee_scolaire').order_by('-date_upload')[:6]
         context['filieres'] = Filiere.objects.all()
-        context['categories'] = Categorie.objects.all()
+        context['categories'] = CategorieDocument.objects.all()
         return context
 
 class DocumentListView(ListView):
@@ -31,7 +31,7 @@ class DocumentListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        queryset = Document.objects.filter(est_public=True).select_related('module', 'annee', 'categorie', 'enseignant')
+        queryset = Document.objects.filter(est_public=True).select_related('module', 'annee_scolaire', 'categorie', 'enseignant')
         
         q = self.request.GET.get('q')
         if q:
@@ -53,7 +53,7 @@ class DocumentListView(ListView):
             queryset = queryset.filter(categorie_id=categorie_id)
         annee_id = self.request.GET.get('annee')
         if annee_id:
-            queryset = queryset.filter(annee_id=annee_id)
+            queryset = queryset.filter(annee_scolaire_id=annee_id)
 
         return queryset
 
@@ -61,8 +61,8 @@ class DocumentListView(ListView):
         context = super().get_context_data(**kwargs)
         context['filieres'] = Filiere.objects.all()
         context['modules'] = Module.objects.all()
-        context['categories'] = Categorie.objects.all()
-        context['annees'] = Annee.objects.all()
+        context['categories'] = CategorieDocument.objects.all()
+        context['annees'] = AnneeScolaire.objects.all()
         # Keep filter params
         context['current_filters'] = self.request.GET.dict()
         return context
@@ -177,7 +177,7 @@ def statistics_view(request):
         'total_modules': Module.objects.count(),
         'total_enseignants': Enseignant.objects.count(),
         'documents_par_categorie': list(
-            Categorie.objects.annotate(
+            CategorieDocument.objects.annotate(
                 count=Count('documents')
             ).values('nom', 'count').order_by('-count')
         ),

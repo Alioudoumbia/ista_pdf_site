@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.urls import reverse
+import django.utils.timezone
 import os
 
 class Filiere(models.Model):
@@ -15,22 +16,25 @@ class Filiere(models.Model):
         verbose_name = "Filière"
         verbose_name_plural = "Filières"
 
-class Annee(models.Model):
-    titre = models.CharField(max_length=20, help_text="Ex: 2024-2025")
+class AnneeScolaire(models.Model):
+    annee = models.CharField(max_length=20, help_text="Ex: 2024-2025")
+    date_debut = models.DateField(default=django.utils.timezone.now)
+    date_fin = models.DateField(default=django.utils.timezone.now)
     
     def __str__(self):
-        return self.titre
+        return self.annee
 
     class Meta:
         verbose_name = "Année Scolaire"
         verbose_name_plural = "Années Scolaires"
-        ordering = ['-titre']
+        ordering = ['-annee']
 
 class Enseignant(models.Model):
     nom = models.CharField(max_length=100)
     prenom = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     specialite = models.CharField(max_length=100, blank=True)
+    date_ajout = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.nom} {self.prenom}"
@@ -40,10 +44,12 @@ class Enseignant(models.Model):
         verbose_name_plural = "Enseignants"
 
 class Module(models.Model):
+    code = models.CharField(max_length=20, unique=True, default='MOD000')
     nom = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     filiere = models.ForeignKey(Filiere, on_delete=models.CASCADE, related_name='modules')
     coefficient = models.IntegerField(default=1)
+    volume_horaire = models.PositiveIntegerField(default=0, help_text="Volume horaire en heures")
 
     def __str__(self):
         return f"{self.nom} ({self.filiere.nom})"
@@ -52,8 +58,9 @@ class Module(models.Model):
         verbose_name = "Module"
         verbose_name_plural = "Modules"
 
-class Categorie(models.Model):
+class CategorieDocument(models.Model):
     nom = models.CharField(max_length=50)
+    icone = models.CharField(max_length=50, blank=True, help_text="Classe FontAwesome (ex: fas fa-book)")
     # Ex: Cours, TD, TP, Examens, Résumés
     
     def __str__(self):
@@ -72,8 +79,8 @@ class Document(models.Model):
     )
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='documents')
     enseignant = models.ForeignKey(Enseignant, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
-    annee = models.ForeignKey(Annee, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
-    categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
+    annee_scolaire = models.ForeignKey(AnneeScolaire, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
+    categorie = models.ForeignKey(CategorieDocument, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
     
     date_upload = models.DateTimeField(auto_now_add=True)
     date_modification = models.DateTimeField(auto_now=True)
