@@ -1,0 +1,96 @@
+/* Custom Scrollbar for Filters */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 20px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #4b5563;
+}
+
+.dark label {
+    color: #f9fafb;
+    font-weight: 600;
+}
+
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="number"],
+.dark select,
+.dark textarea {
+    color: #f9fafb;
+    background-color: #020617;
+    border-color: #4b5563;
+}
+
+.dark ::placeholder {
+    color: #6b7280;
+}
+
+@media (max-width: 640px) {
+    .register-card .form-group {
+        margin-bottom: 0.35rem;
+    }
+    .register-card label {
+        font-size: 0.8rem;
+        margin-bottom: 0.1rem;
+    }
+    .register-card input[type="text"],
+    .register-card input[type="email"],
+    .register-card input[type="password"],
+    .register-card input[type="number"],
+    .register-card select,
+    .register-card textarea {
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
+        font-size: 0.85rem;
+    }
+}
+
+/* Transitions */
+.transition-colors {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+}
+
+/* Alert animations */
+.alert {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Menu Animation */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-down {
+    animation: fadeInDown 0.3s ease-out;
+}

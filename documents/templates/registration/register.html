@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Inscription - Mon Ecole{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-center pt-2 pb-3">
+    <div class="relative max-w-md w-full mx-3 register-card">
+        <div class="bg-white/95 dark:bg-gray-900/95 rounded-2xl shadow-xl overflow-hidden border border-gray-100/70 dark:border-gray-700/70">
+            <div class="px-4 sm:px-6 pt-4 pb-3">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white mb-1 text-center">
+                    Inscription Parents
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-200 mb-3 text-center">
+                    Créez votre accès parent pour suivre la scolarité de votre enfant. 
+                    Pensez à bien <span class="font-semibold">sélectionner le nom de l'école</span>.
+                </p>
+                
+                <form method="POST" class="mt-1 space-y-2">
+                    {% csrf_token %}
+                    <div class="text-gray-900 dark:text-gray-100">
+                        {{ form|crispy }}
+                    </div>
+                    
+                    <button type="submit" class="w-full flex justify-center py-2.5 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-white dark:focus:ring-offset-gray-900 transition-colors duration-150">
+                        S'inscrire
+                    </button>
+                </form>
+            </div>
+            
+            <div class="px-4 sm:px-6 pb-3 pt-1 bg-gradient-to-r from-blue-50/80 via-indigo-50/80 to-purple-50/80 dark:from-blue-900/40 dark:via-indigo-900/40 dark:to-purple-900/40 border-t border-gray-100/60 dark:border-gray-800/60">
+                <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-200 text-center">
+                    Déjà un compte ? 
+                    <a href="{% url 'login' %}" class="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                        Se connecter
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

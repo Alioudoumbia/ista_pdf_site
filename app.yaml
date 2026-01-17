@@ -1,0 +1,18 @@
+runtime: python310
+entrypoint: gunicorn -b :$PORT ista_pdf.wsgi
+
+env_variables:
+  DJANGO_SETTINGS_MODULE: "ista_pdf.settings"
+  DEBUG: "False"
+  # Pour la démo, nous utilisons une clé secrète générée. En prod, utilisez des secrets.
+  SECRET_KEY: "django-insecure-deploy-key-change-me-later"
+
+handlers:
+- url: /static
+  static_dir: staticfiles
+
+- url: /media
+  static_dir: media
+
+- url: /.*
+  script: auto

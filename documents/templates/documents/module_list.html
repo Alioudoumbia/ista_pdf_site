@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Modules</h1>
+        {% if request.resolver_match.kwargs.filiere_id %}
+        <a href="{% url 'documents:filiere_list' %}" class="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400">
+            &larr; Retour aux filières
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for module in modules %}
+        <a href="{% url 'documents:module_detail' pk=module.pk %}" class="block group">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h2 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-primary-600 transition-colors">
+                            {{ module.nom }}
+                        </h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                            {{ module.filiere.nom }}
+                        </p>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                        {{ module.document_count }} docs
+                    </span>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+                    {{ module.description|default:"Aucune description disponible." }}
+                </p>
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-gray-500 dark:text-gray-400 text-lg">Aucun module disponible.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

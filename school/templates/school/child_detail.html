@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ child.first_name }} {{ child.last_name }} - Mon Ecole{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden mb-8 border border-white/20 dark:border-gray-700/50 backdrop-blur-sm">
+        <div class="md:flex">
+            <div
+                class="md:w-1/3 bg-gray-50 dark:bg-gray-700/50 p-8 flex flex-col items-center justify-center text-center">
+                <div
+                    class="w-32 h-32 rounded-full overflow-hidden border-4 border-white dark:border-gray-600 shadow-lg mb-4">
+                    {% if child.photo %}
+                    <img src="{{ child.photo.url }}" alt="{{ child.first_name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
+                        <i class="fas fa-user text-4xl text-gray-500 dark:text-gray-400"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <h1 class="text-2xl font-black text-gray-900 dark:text-white">{{ child.first_name }} {{ child.last_name }}</h1>
+                <p class="text-blue-600 dark:text-blue-400 font-bold text-lg">{{ child.classe }}</p>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm"><i class="fas fa-birthday-cake mr-2"></i>Né(e)
+                    le {{ child.date_of_birth|date:"d M Y" }}</p>
+            </div>
+            <div class="md:w-2/3 p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div
+                        class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-2xl border border-blue-100 dark:border-blue-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-blue-800 dark:text-blue-200 uppercase text-xs tracking-wider">
+                                Absences</h3>
+                            <i class="fas fa-user-clock text-blue-500"></i>
+                        </div>
+                        <p class="text-3xl font-black text-blue-900 dark:text-blue-100">{{ absences.count|default:0 }}
+                        </p>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 mt-1">Total enregistrées</p>
+                    </div>
+                    <div
+                        class="bg-green-50 dark:bg-green-900/20 p-6 rounded-2xl border border-green-100 dark:border-green-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-green-800 dark:text-green-200 uppercase text-xs tracking-wider">
+                                Bulletins</h3>
+                            <i class="fas fa-file-alt text-green-500"></i>
+                        </div>
+                        <p class="text-3xl font-black text-green-900 dark:text-green-100">{{ bulletins.count|default:0 }}</p>
+                        <p class="text-xs text-green-600 dark:text-green-400 mt-1">Documents disponibles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onglets -->
+    <div x-data="{ activeTab: new URLSearchParams(window.location.search).get('tab') || 'bulletins' }"
+        class="space-y-6">
+        <div class="flex space-x-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto pb-1 no-scrollbar">
+            <button @click="activeTab = 'bulletins'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'bulletins', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'bulletins' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-file-alt mr-2 text-xs"></i>Bulletins
+                {% if bulletins.count > 0 %}
+                <span
+                    class="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-full shadow-lg shadow-red-500/30 animate-pulse">{{ bulletins.count }}</span>
+                {% endif %}
+            </button>
+            <button @click="activeTab = 'grades'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'grades', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'grades' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-star mr-2 text-xs"></i>Notes
+                {% if grades.count > 0 %}
+                <span
+                    class="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-full shadow-lg shadow-red-500/30">{{ grades.count }}</span>
+                {% endif %}
+            </button>
+            <button @click="activeTab = 'absences'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'absences', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'absences' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-user-clock mr-2 text-xs"></i>Absences
+                {% if absences.count > 0 %}
+                <span
+                    class="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-full shadow-lg shadow-red-500/30">{{ absences.count }}</span>
+                {% endif %}
+            </button>
+            <button @click="activeTab = 'payments'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'payments', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'payments' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-money-bill-wave mr-2 text-xs"></i>Paiements
+                {% if payments.count > 0 %}
+                <span
+                    class="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-full shadow-lg shadow-red-500/30">{{ payments.count }}</span>
+                {% endif %}
+            </button>
+            <button @click="activeTab = 'homework'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'homework', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'homework' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-book mr-2 text-xs"></i>Cahier de texte
+                {% if homeworks.count > 0 %}
+                <span
+                    class="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-full shadow-lg shadow-red-500/30">{{ homeworks.count }}</span>
+                {% endif %}
+            </button>
+            <button @click="activeTab = 'timetable'"
+                :class="{ 'border-blue-600 text-blue-600 dark:text-blue-400': activeTab === 'timetable', 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700': activeTab !== 'timetable' }"
+                class="px-4 py-3 border-b-2 font-bold text-sm whitespace-nowrap transition-all flex items-center">
+                <i class="fas fa-calendar-alt mr-2 text-xs"></i>Emploi du temps
+            </button>
+        </div>
+
+        <!-- Contenu Bulletins -->
+        <div x-show="activeTab === 'bulletins'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            {% if bulletins %}
+            <ul class="divide-y divide-gray-100 dark:divide-gray-700">
+                {% for bulletin in bulletins %}
+                <li class="p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div
+                                class="flex-shrink-0 h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-900/50 flex items-center justify-center">
+                                <i class="fas fa-file-pdf text-blue-600 dark:text-blue-300 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-900 dark:text-white">{{ bulletin.title }}</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Ajouté le {{ bulletin.date_uploaded|date:"d/m/Y" }}</p>
+                            </div>
+                        </div>
+                        <a href="{{ bulletin.file.url }}" target="_blank"
+                            class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-500/30 transition-all">
+                            <i class="fas fa-download mr-1"></i> Télécharger
+                        </a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-folder-open text-5xl mb-4 text-gray-200 dark:text-gray-700"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">Aucun bulletin disponible pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Contenu Notes -->
+        <div x-show="activeTab === 'grades'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700"
+            style="display: none;">
+            {% if grades %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Matière</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Note</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Type</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Trimestre</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for grade in grades %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ grade.subject.name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-blue-600 dark:text-blue-400">{{ grade.value }} / 20</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                {% if grade.grade_type == 'devoir' %}
+                                <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold">Devoir</span>
+                                {% else %}
+                                <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-bold">Compo</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ grade.get_trimestre_display }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ grade.date_recorded|date:"d/m/Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-star text-5xl mb-4 text-gray-200 dark:text-gray-700"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">Aucune note enregistrée pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Contenu Emploi du temps -->
+        <div x-show="activeTab === 'timetable'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700"
+            style="display: none;">
+            {% if timetable %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Jour</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Horaire</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Matière</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Enseignant</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Salle</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for course in timetable %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ course.day }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ course.start_time|date:"H:i" }} - {{ course.end_time|date:"H:i" }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 dark:text-blue-400 font-black">
+                                {{ course.subject }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ course.teacher }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ course.room }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-calendar-alt text-5xl mb-4 text-gray-200 dark:text-gray-700"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">L'emploi du temps n'est pas encore publié.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Contenu Cahier de texte -->
+        <div x-show="activeTab === 'homework'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700"
+            style="display: none;">
+            {% if homeworks %}
+            <ul class="divide-y divide-gray-100 dark:divide-gray-700">
+                {% for hw in homeworks %}
+                <li class="p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span
+                                    class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-[10px] font-black rounded uppercase tracking-tighter mr-3">{{ hw.subject }}</span>
+                                <h4 class="text-lg font-black text-gray-900 dark:text-white">{{ hw.title }}</h4>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ hw.description }}</p>
+                        </div>
+                        <div class="flex flex-col text-right">
+                            <span class="text-[10px] font-black text-gray-400 uppercase mb-1">À rendre pour le</span>
+                            <span class="text-sm font-black text-red-600 transition-colors">{{ hw.due_date|date:"l d F Y" }}</span>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-book-open text-5xl mb-4 text-gray-200 dark:text-gray-700"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">Aucun devoir enregistré pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Contenu Absences -->
+        <div x-show="activeTab === 'absences'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700"
+            style="display: none;">
+            {% if absences %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Type</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Motif</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for absence in absences %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ absence.date|date:"d/m/Y" }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if absence.is_late %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded uppercase">Retard</span>
+                                {% else %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded uppercase">Absence</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ absence.reason }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold">
+                                {% if absence.justified %}
+                                <span class="text-green-600 flex items-center"><i class="fas fa-check-circle mr-2"></i>
+                                    Justifié</span>
+                                {% else %}
+                                <span class="text-red-600 flex items-center"><i class="fas fa-times-circle mr-2"></i>
+                                    Non justifié</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-calendar-check text-5xl mb-4 text-green-100 dark:text-green-900/30"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">Parfait ! Aucune absence ni retard.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Contenu Paiements -->
+        <div x-show="activeTab === 'payments'"
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700"
+            style="display: none;">
+            {% if payments %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Intitulé</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Montant</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Échéance</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-gray-400 uppercase tracking-widest">
+                                Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for payment in payments %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ payment.title }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-gray-900 dark:text-white">{{ payment.amount }} FCFA</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ payment.due_date|date:"d/m/Y" }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if payment.status == 'paid' %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded uppercase">Réglé</span>
+                                {% elif payment.status == 'pending' %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded uppercase">En
+                                    attente</span>
+                                {% else %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded uppercase">Impayé</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-12 text-center">
+                <i class="fas fa-wallet text-5xl mb-4 text-gray-200 dark:text-gray-700"></i>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">Aucun paiement enregistré pour l'instant.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer l'ajout - Mon Ecole{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden md:max-w-lg mt-10">
+    <div class="p-8">
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-yellow-100 mb-4">
+                <i class="fas fa-exclamation-triangle text-yellow-600 text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Attention</h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-300">
+                Ces informations correspondent-elles à votre enfant ?
+            </p>
+        </div>
+
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 mb-6">
+            <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nom complet</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white font-semibold">{{ student.first_name }} {{ student.last_name }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date de naissance</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ student.date_of_birth|date:"d/m/Y" }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Lieu de naissance</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ student.place_of_birth }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Classe</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ student.classe }}</dd>
+                </div>
+                <div class="sm:col-span-2 border-t border-gray-200 dark:border-gray-600 pt-4 mt-2">
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Parents (Base de données)</dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                        Père : {{ student.father_name }}<br>
+                        Mère : {{ student.mother_name }}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <form method="post" class="flex flex-col sm:flex-row gap-4">
+            {% csrf_token %}
+            <a href="{% url 'school:link_child' %}" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:w-auto sm:text-sm">
+                Non, annuler
+            </a>
+            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:w-auto sm:text-sm sm:flex-1">
+                Oui, c'est mon enfant
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

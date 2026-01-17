@@ -1,240 +1,872 @@
+{% load static school_tags %}
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
+<html lang="fr" class="{% if request.session.dark_mode %}dark{% endif %}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}ISTA TechnoLab PDF{% endblock %}</title>
-    
+    <title>{% block title %}Mon Ecole{% endblock %}</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Alpine.js -->
+    <script src="//unpkg.com/alpinejs" defer></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'documents/css/style.css' %}">
+    <style>
+        [x-cloak] { display: none !important; }
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                color: inherit;
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+                color: #dc2626;
+                text-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+            }
+        }
+
+        .animate-blink {
+            animation: blink 1s infinite;
+            color: #dc2626 !important;
+            /* Red-600 */
+            font-weight: bold;
+        }
+    </style>
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'documents/images/app-icon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'documents/images/app-icon.png' %}">
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="{% static 'documents/manifest.json' %}">
+    <meta name="theme-color" content="#1e40af">
+    <link rel="apple-touch-icon" href="{% static 'documents/images/app-icon.png' %}">
+
+    <!-- Tailwind Configuration for Dark Mode -->
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            200: '#bae6fd',
-                            300: '#7dd3fc',
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Dark Mode Script -->
-    <script>
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
         }
     </script>
 </head>
-<body class="flex flex-col h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
-    
-    <!-- Navigation -->
-    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex">
-                    <div class="flex-shrink-0 flex items-center">
-                        <a href="{% url 'documents:home' %}" class="flex items-center gap-2">
-                            <i class="fas fa-book-reader text-primary-600 text-2xl"></i>
-                            <span class="font-bold text-xl tracking-tight text-gray-900 dark:text-white">ISTA PDF</span>
-                        </a>
-                    </div>
-                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <a href="{% url 'documents:home' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.url_name == 'home' %}border-primary-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white{% endif %} text-sm font-medium">
-                            Accueil
-                        </a>
-                        <a href="{% url 'documents:document_list' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.url_name == 'document_list' %}border-primary-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white{% endif %} text-sm font-medium">
-                            Documents
-                        </a>
-                        <a href="{% url 'documents:filiere_list' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.url_name == 'filiere_list' %}border-primary-500 text-gray-900 dark:text-white{% else %}border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white{% endif %} text-sm font-medium">
-                            Filières
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="hidden sm:ml-6 sm:flex sm:items-center gap-4">
-                    <!-- Search Trigger -->
-                    <a href="{% url 'documents:search' %}" class="text-gray-500 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">
-                        <i class="fas fa-search text-lg"></i>
-                    </a>
 
-                    <!-- Theme Toggle -->
-                    <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
-                        <i class="fas fa-moon hidden dark:block"></i>
-                        <i class="fas fa-sun block dark:hidden"></i>
-                    </button>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300"
+    x-data="{ 
+          darkMode: localStorage.getItem('darkMode') === 'true' || (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches),
+          toggleTheme() {
+              this.darkMode = !this.darkMode;
+              localStorage.setItem('darkMode', this.darkMode);
+              if (this.darkMode) {
+                  document.documentElement.classList.add('dark');
+              } else {
+                  document.documentElement.classList.remove('dark');
+              }
+              // Optional: Sync with server for session persistence
+              fetch('/toggle-dark-mode/');
+          }
+      }"
+    x-init="$watch('darkMode', val => val ? document.documentElement.classList.add('dark') : document.documentElement.classList.remove('dark')); if(darkMode) document.documentElement.classList.add('dark');">
+
+    <!-- Navigation Sophistiquée Glassmorphism -->
+    <nav class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800 transition-all duration-300"
+        x-data="{ mobileMenuOpen: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <a href="{% url 'school:home' %}" class="flex items-center space-x-3 group">
+                    <div
+                        class="bg-gradient-to-br from-blue-600 to-indigo-700 p-2.5 rounded-2xl shadow-lg shadow-blue-500/30 group-hover:rotate-6 transition-transform">
+                        <i class="fas fa-school text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none">Mon
+                            Ecole <span class="text-blue-600">Digitale</span></h1>
+                        <p class="text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 mt-1">Plateforme
+                            Intelligente</p>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="{% url 'school:home' %}"
+                        class="text-sm font-bold text-gray-600 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white transition-all">Accueil</a>
+
+                    {% if not user.is_authenticated or user.is_staff %}
+                    <a href="{% url 'admin:index' %}"
+                        class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200 transition-all flex items-center">
+                        <i class="fas fa-user-shield mr-2"></i> Administration
+                    </a>
+                    {% endif %}
 
                     {% if user.is_authenticated %}
-                        {% if user.is_staff %}
-                        <a href="{% url 'documents:upload' %}" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-primary-600 hover:bg-primary-700 shadow-sm">
-                            <i class="fas fa-upload mr-1.5"></i> Upload
-                        </a>
+                    <a href="{% url 'school:dashboard' %}"
+                        class="text-sm font-bold text-gray-600 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white transition-all">Mes
+                        Enfants</a>
+                    <a href="{% url 'school:notifications' %}"
+                        class="relative p-2 text-gray-500 hover:text-blue-600 transition-all">
+                        <i class="fas fa-bell text-xl"></i>
+                        {% if unread_notifications_count > 0 %}
+                        <span
+                            class="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-black rounded-full h-4 w-4 flex items-center justify-center border-2 border-white dark:border-gray-900">
+                            {{ unread_notifications_count }}
+                        </span>
                         {% endif %}
-                        <div class="ml-3 relative" x-data="{ open: false }">
-                            <div>
-                                <button @click="open = !open" @click.away="open = false" class="bg-white dark:bg-gray-800 flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500" id="user-menu-button" aria-expanded="false" aria-haspopup="true">
-                                    <span class="sr-only">Open user menu</span>
-                                    <div class="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-700 dark:text-primary-300 font-bold border border-primary-200 dark:border-primary-700">
-                                        {{ user.username|slice:":1"|upper }}
-                                    </div>
-                                </button>
-                            </div>
-                            <div x-show="open" class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1" style="display: none;">
-                                <a href="{% url 'admin:index' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">Administration</a>
-                                <a href="{% url 'admin:logout' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">Déconnexion</a>
-                            </div>
-                        </div>
-                    {% else %}
-                        <a href="{% url 'admin:login' %}" class="text-sm font-medium text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">Connexion</a>
+                    </a>
                     {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'documents:register' %}"
+                        class="text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-200 transition-all">
+                        Inscription
+                    </a>
+                    <form method="post" action="{% url 'logout' %}" class="inline ml-4">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-red-50 hover:text-red-600 transition-all">Quitter</button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}"
+                        class="bg-blue-600 text-white px-6 py-2.5 rounded-full text-sm font-extrabold hover:bg-blue-700 shadow-lg shadow-blue-500/30 transition-all">Se
+                        connecter</a>
+                    <a href="{% url 'documents:register' %}"
+                        class="ml-3 bg-white text-blue-600 px-6 py-2.5 rounded-full text-sm font-extrabold hover:bg-blue-50 border border-blue-600 transition-all">Inscription</a>
+                    {% endif %}
+
+                    <button @click="toggleTheme()"
+                        class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-blue-500 transition-all">
+                        <i class="fas fa-moon" x-show="!darkMode"></i>
+                        <i class="fas fa-sun text-yellow-500" x-show="darkMode" style="display: none;"></i>
+                    </button>
                 </div>
-                
-                <div class="-mr-2 flex items-center sm:hidden">
-                    <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" aria-controls="mobile-menu" aria-expanded="false">
-                        <span class="sr-only">Open main menu</span>
-                        <i class="fas fa-bars text-xl" x-show="!mobileMenuOpen"></i>
-                        <i class="fas fa-times text-xl" x-show="mobileMenuOpen" style="display: none;"></i>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none p-2">
+                        <i class="fas text-2xl" :class="mobileMenuOpen ? 'fa-times' : 'fa-bars'"></i>
                     </button>
                 </div>
             </div>
-        </div>
 
-        <!-- Mobile menu -->
-        <div class="sm:hidden" id="mobile-menu" x-show="mobileMenuOpen" style="display: none;">
-            <div class="pt-2 pb-3 space-y-1">
-                <a href="{% url 'documents:home' %}" class="bg-primary-50 dark:bg-gray-700 border-primary-500 text-primary-700 dark:text-white block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Accueil</a>
-                <a href="{% url 'documents:document_list' %}" class="border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Documents</a>
-                <a href="{% url 'documents:filiere_list' %}" class="border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Filières</a>
-                <a href="{% url 'documents:search' %}" class="border-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 hover:text-gray-700 dark:hover:text-white block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Recherche</a>
-            </div>
-            <div class="pt-4 pb-4 border-t border-gray-200 dark:border-gray-700">
-                {% if user.is_authenticated %}
-                    <div class="flex items-center px-4">
-                        <div class="flex-shrink-0">
-                            <div class="h-10 w-10 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-700 dark:text-primary-300 font-bold border border-primary-200 dark:border-primary-700">
-                                {{ user.username|slice:":1"|upper }}
-                            </div>
-                        </div>
-                        <div class="ml-3">
-                            <div class="text-base font-medium text-gray-800 dark:text-white">{{ user.username }}</div>
-                            <div class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ user.email }}</div>
-                        </div>
-                    </div>
-                    <div class="mt-3 space-y-1">
-                        {% if user.is_staff %}
-                        <a href="{% url 'documents:upload' %}" class="block px-4 py-2 text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">Upload Document</a>
+            <!-- Mobile Menu Dropdown -->
+            <div x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+                class="md:hidden mt-4 pb-4 border-t border-gray-100 dark:border-gray-700 pt-4" style="display: none;">
+                <div class="flex flex-col space-y-3">
+                    <!-- Admin Link (Top Priority) -->
+                    {% if not user.is_authenticated or user.is_staff %}
+                    <a href="{% url 'admin:index' %}"
+                        class="block px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg border border-indigo-200 dark:border-indigo-800 font-semibold">
+                        <i class="fas fa-user-shield mr-3"></i> Administration
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'school:home' %}"
+                        class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-home mr-3 text-blue-500"></i> Accueil
+                    </a>
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'school:dashboard' %}"
+                        class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-users mr-3 text-blue-500"></i> Mes Enfants
+                    </a>
+                    <a href="{% url 'school:profile' %}"
+                        class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-user-circle mr-3 text-blue-500"></i> Mon Profil
+                    </a>
+                    <a href="{% url 'school:notifications' %}"
+                        class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg flex justify-between items-center">
+                        <span><i class="fas fa-bell mr-3 text-blue-500"></i> Notifications</span>
+                        {% if unread_notifications_count > 0 %}
+                        <span
+                            class="bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                            {{ unread_notifications_count }}
+                        </span>
                         {% endif %}
-                        <a href="{% url 'admin:logout' %}" class="block px-4 py-2 text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">Déconnexion</a>
+                    </a>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <div class="border-t border-gray-100 dark:border-gray-700 my-2"></div>
+                    <form method="post" action="{% url 'logout' %}" class="block w-full">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg">
+                            <i class="fas fa-sign-out-alt mr-3"></i> Déconnexion
+                        </button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}"
+                        class="block px-4 py-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg font-medium">
+                        <i class="fas fa-sign-in-alt mr-3"></i> Connexion
+                    </a>
+                    <a href="{% url 'documents:register' %}"
+                        class="block px-4 py-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg font-medium">
+                        <i class="fas fa-user-plus mr-3"></i> Inscription
+                    </a>
+                    {% endif %}
+
+                    <div
+                        class="border-t border-gray-100 dark:border-gray-700 my-2 pt-2 px-4 flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Mode sombre</span>
+                        <button @click="toggleTheme()"
+                            class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors focus:outline-none">
+                            <i class="fas fa-moon" x-show="!darkMode"></i>
+                            <i class="fas fa-sun text-yellow-400" x-show="darkMode" style="display: none;"></i>
+                        </button>
                     </div>
-                {% else %}
-                    <div class="mt-3 space-y-1">
-                        <a href="{% url 'admin:login' %}" class="block px-4 py-2 text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">Connexion</a>
-                    </div>
-                {% endif %}
+
+                    <a href="https://wa.me/22393942264" target="_blank"
+                        class="block px-4 py-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg font-bold">
+                        <i class="fab fa-whatsapp mr-3"></i> Contactez-nous (WhatsApp)
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mx-auto px-4 mt-4">
+        {% for message in messages %}
+        <div
+            class="alert alert-{{ message.tags }} mb-4 p-4 rounded-lg bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 flex justify-between items-center">
+            <span>{{ message }}</span>
+            <button type="button" class="close-btn hover:text-blue-600 dark:hover:text-blue-300"
+                onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <!-- Main Content -->
-    <main class="flex-grow">
-        {% if messages %}
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-                {% for message in messages %}
-                <div class="rounded-md p-4 mb-4 {% if message.tags == 'success' %}bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-100{% elif message.tags == 'error' %}bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-100{% else %}bg-blue-50 text-blue-800 dark:bg-blue-900 dark:text-blue-100{% endif %}">
-                    <div class="flex">
-                        <div class="flex-shrink-0">
-                            {% if message.tags == 'success' %}
-                            <i class="fas fa-check-circle"></i>
-                            {% elif message.tags == 'error' %}
-                            <i class="fas fa-exclamation-circle"></i>
-                            {% else %}
-                            <i class="fas fa-info-circle"></i>
-                            {% endif %}
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-sm font-medium">{{ message }}</p>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        
+    <main class="container mx-auto px-4 py-8">
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto">
-        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <div class="md:flex md:items-center md:justify-between">
-                <div class="flex justify-center md:justify-start space-x-6">
-                    <span class="text-gray-400 dark:text-gray-500">&copy; {% now "Y" %} {{ SITE_NAME|default:"ISTA TechnoLab PDF" }}. Tous droits réservés.</span>
+    <footer class="bg-gray-900 text-gray-300 mt-12 border-t border-gray-800">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="bg-blue-600 p-2 rounded-lg">
+                            <i class="fas fa-school text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">Mon Ecole</h3>
+                    </div>
+                    <p class="text-gray-400 mb-6 max-w-md">
+                        Votre plateforme de gestion scolaire centralisée.
+                        Suivez la scolarité de vos enfants, consultez les bulletins, les absences et les actualités.
+                    </p>
                 </div>
-                <div class="mt-8 md:mt-0 flex justify-center md:justify-end space-x-6">
-                    <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
-                        <span class="sr-only">Facebook</span>
-                        <i class="fab fa-facebook text-xl"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
-                        <span class="sr-only">GitHub</span>
-                        <i class="fab fa-github text-xl"></i>
-                    </a>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-6">Navigation</h4>
+                    <ul class="space-y-3">
+                        <li><a href="{% url 'school:home' %}"
+                                class="hover:text-blue-400 transition-colors flex items-center"><i
+                                    class="fas fa-chevron-right text-xs mr-2"></i>Accueil</a></li>
+                        <li><a href="{% url 'documents:about' %}"
+                                class="hover:text-blue-400 transition-colors flex items-center"><i
+                                    class="fas fa-chevron-right text-xs mr-2"></i>À propos</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'school:dashboard' %}"
+                                class="hover:text-blue-400 transition-colors flex items-center"><i
+                                    class="fas fa-chevron-right text-xs mr-2"></i>Espace Parents</a></li>
+                        {% else %}
+                        <li><a href="{% url 'login' %}"
+                                class="hover:text-blue-400 transition-colors flex items-center"><i
+                                    class="fas fa-chevron-right text-xs mr-2"></i>Connexion</a></li>
+                        <li><a href="{% url 'documents:register' %}"
+                                class="hover:text-blue-400 transition-colors flex items-center"><i
+                                    class="fas fa-chevron-right text-xs mr-2"></i>Inscription</a></li>
+                        {% endif %}
+                    </ul>
                 </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-6">Informations</h4>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span>Total Élèves</span>
+                            <span class="bg-blue-900 text-blue-200 py-1 px-3 rounded-full text-xs font-bold">{{ total_students|default:"0" }}</span>
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li class="flex justify-between items-center border-b border-gray-800 pb-2">
+                            <span>Mes Enfants</span>
+                            <span class="bg-green-900 text-green-200 py-1 px-3 rounded-full text-xs font-bold">{{ my_students_count|default:"0" }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-6">Contact & Support</h4>
+                    <p class="text-sm text-gray-400 mb-4">Pour toute assistance ou question relative à l'application.
+                    </p>
+                    <a href="/media/Mon_Ecole.apk" download
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center w-full mb-2">
+                        <i class="fab fa-android mr-2"></i>
+                        Télécharger l'App
+                    </a>
+                    <a href="https://wa.me/22393942264" target="_blank"
+                        class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center w-full mb-2">
+                        <i class="fab fa-whatsapp mr-2"></i>
+                        WhatsApp : 22393942264
+                    </a>
+                    <a href="mailto:doumbiaaliou83@gmail.com"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center w-full">
+                        <i class="fas fa-envelope mr-2"></i>
+                        Email
+                    </a>
+                    <p id="iosInstallMsg" class="text-xs text-gray-500 mt-2 hidden">
+                        Sur iOS : Appuyez sur <i class="fas fa-share-square mx-1"></i> puis "Sur l'écran d'accueil".
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>
+                    &copy; {% now "Y" %} Mon Ecole. Tous droits réservés.
+                    {% if not user.is_authenticated or user.is_staff %}
+                    <span class="mx-2">|</span>
+                    <a href="{% url 'admin:index' %}" class="hover:text-gray-300 transition-colors"
+                        title="Accès Administration">
+                        <i class="fas fa-lock text-xs"></i> Espace Admin
+                    </a>
+                    {% endif %}
+                </p>
+                <p class="mt-2 md:mt-0">Fait avec <i class="fas fa-heart text-red-500 mx-1"></i> pour les parents</p>
             </div>
         </div>
     </footer>
 
+    <!-- Install Instructions Modal -->
+    <div id="installModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog"
+        aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"
+                onclick="document.getElementById('installModal').classList.add('hidden')"></div>
+
+            <!-- Modal panel -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div
+                            class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900 sm:mx-0 sm:h-10 sm:w-10">
+                            <i class="fas fa-download text-blue-600 dark:text-blue-300"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white" id="modal-title">
+                                Installer l'application
+                            </h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500 dark:text-gray-300">
+                                    Si l'installation ne démarre pas, ajoutez le site manuellement à votre écran
+                                    d'accueil :
+                                </p>
+                                <ul
+                                    class="mt-4 text-sm text-gray-600 dark:text-gray-400 list-disc list-inside space-y-2 text-left">
+                                    <li><strong>Android (Chrome) :</strong> Menu (3 points) ↗️ > "Ajouter à l'écran
+                                        d'accueil".</li>
+                                    <li><strong>iPhone (Safari) :</strong> Partager <i class="fas fa-share-square"></i>
+                                        > "Sur l'écran d'accueil".</li>
+                                    <li><strong>Samsung Internet :</strong> Menu (3 barres) > "Ajouter la page à" >
+                                        "Écran d'accueil".</li>
+                                </ul>
+                                <p class="mt-4 text-xs text-blue-500 dark:text-blue-400">
+                                    <i class="fas fa-info-circle mr-1"></i> Une fois ajouté, le site fonctionnera comme
+                                    une application.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button"
+                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm"
+                        onclick="document.getElementById('installModal').classList.add('hidden')">Fermer</button>
+                    <a href="https://wa.me/22393942264" target="_blank"
+                        class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        <i class="fab fa-whatsapp mr-2 text-green-600"></i> Contactez-nous sur WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'documents/js/main.js' %}"></script>
     <script>
-        var themeToggleBtn = document.getElementById('theme-toggle');
-        var darkIcon = themeToggleBtn.querySelector('.fa-moon');
-        var lightIcon = themeToggleBtn.querySelector('.fa-sun');
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                        // Check for updates
+                        registration.update();
+                    }, err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
 
-        // Toggle theme function
-        themeToggleBtn.addEventListener('click', function() {
-            // toggle icons inside button
-            darkIcon.classList.toggle('hidden');
-            lightIcon.classList.toggle('hidden');
+    <!-- Notification Sound & Real-time Check -->
+    {% if user.is_authenticated %}
+    <audio id="notificationSound" src="{% static 'documents/sounds/notification.mp3' %}" preload="auto"></audio>
 
-            // if set via local storage previously
-            if (localStorage.getItem('color-theme')) {
-                if (localStorage.getItem('color-theme') === 'light') {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('color-theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('color-theme', 'light');
+    <div id="notifToast"
+        class="fixed bottom-5 right-5 z-[100] transform translate-y-20 opacity-0 transition-all duration-500 max-w-sm w-full bg-white dark:bg-gray-800 rounded-xl shadow-2xl border-l-4 border-blue-600 overflow-hidden pointer-events-none">
+        <div class="p-4 flex items-start space-x-4">
+            <div class="flex-shrink-0 bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
+                <i class="fas fa-bell text-blue-600 dark:text-blue-400"></i>
+            </div>
+            <div class="flex-1">
+                <p class="text-sm font-bold text-gray-900 dark:text-white">Nouvelle notification !</p>
+                <p id="notifToastMsg" class="text-sm text-gray-500 dark:text-gray-400 mt-1"></p>
+            </div>
+            <button onclick="hideToast()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <script translate="no">
+        let lastCount = {{ unread_notifications_count|default:0 }};
+        const sound = document.getElementById('notificationSound');
+        const toast = document.getElementById('notifToast');
+        const toastMsg = document.getElementById('notifToastMsg');
+
+        // Prime audio on first interaction to allow auto-play later
+        document.body.addEventListener('click', function () {
+            sound.play().then(() => {
+                sound.pause();
+                sound.currentTime = 0;
+            }).catch(() => { });
+
+            if (Notification.permission !== 'granted') {
+                Notification.requestPermission();
+            }
+        }, { once: true });
+
+        // Request Notification Permission on load (might be blocked)
+        if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+            Notification.requestPermission();
+        }
+
+        function showToast(message) {
+            toastMsg.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+            // Auto hide after 5 seconds
+            setTimeout(hideToast, 5000);
+        }
+
+        function hideToast() {
+            toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+        }
+
+        function sendMobileNotification(message) {
+            const payload = JSON.stringify({
+                title: "Mon Ecole",
+                body: message,
+                sound: true
+            });
+            if (typeof window.flutter_inappwebview !== "undefined" && window.flutter_inappwebview.callHandler) {
+                window.flutter_inappwebview.callHandler('MobileNotification', payload);
+            } else if (typeof MobileNotification !== 'undefined' && typeof MobileNotification.postMessage === 'function') {
+                MobileNotification.postMessage(payload);
+            }
+        }
+
+        function checkNotifications() {
+            fetch("{% url 'school:check_new_notifications' %}")
+                .then(response => {
+                    if (!response.ok) throw new Error("Network response was not ok");
+                    return response.json();
+                })
+                .then(data => {
+                    // Update blinking status based on count
+                    const bellIcons = document.querySelectorAll('.fa-bell');
+                    if (data.count > 0) {
+                        bellIcons.forEach(icon => icon.classList.add('animate-blink'));
+                    } else {
+                        bellIcons.forEach(icon => icon.classList.remove('animate-blink'));
+                    }
+
+                    if (data.count > lastCount) {
+                        console.log("New notification received!", data);
+                        // 1. Play Sound (In-App)
+                        sound.play().catch(e => console.log("Sound requires user interaction first:", e));
+
+                        // 2. Show Visual Toast (In-App)
+                        showToast(data.latest_message);
+
+                        // 3. System Notification (Outside App)
+                        if (Notification.permission === "granted") {
+                            try {
+                                new Notification("Mon Ecole", {
+                                    body: data.latest_message,
+                                    icon: "{% static 'documents/images/app-icon.png' %}",
+                                    vibrate: [200, 100, 200]
+                                });
+                            } catch (e) {
+                                console.log("Notification error:", e);
+                            }
+                        }
+
+                        // 4. Refresh Badges
+                        const badges = document.querySelectorAll('.notification-badge');
+                        badges.forEach(badge => {
+                            badge.innerText = data.count;
+                            badge.classList.remove('hidden');
+                        });
+
+                        if ("vibrate" in navigator) {
+                            navigator.vibrate([200, 100, 200]);
+                        }
+
+                        sendMobileNotification(data.latest_message);
+                    }
+                    lastCount = data.count;
+                })
+                .catch(err => console.error("Notif check failed:", err));
+        }
+
+        // Check immediately
+        checkNotifications();
+
+        // Check every 5 seconds
+        setInterval(checkNotifications, 5000);
+    </script>
+    {% endif %}
+    {% if user.is_authenticated and request.path != '/accounts/login/' and request.path != '/documents/register/' %}
+    <!-- Support Chat Widget -->
+    <script>
+        function supportChatWidget() {
+            return {
+                open: false,
+                messages: [],
+                userInput: "",
+                pollingInterval: null,
+                audioFile: null,
+                
+                init() {
+                    this.fetchMessages();
+                    // Poll for new messages every 5s when open
+                    this.pollingInterval = setInterval(() => {
+                        if (this.open) this.fetchMessages();
+                    }, 5000);
+                },
+                
+                async fetchMessages() {
+                    try {
+                        const res = await fetch("/api/support-chat/");
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (data.messages) {
+                            const newMessages = data.messages.map(m => ({
+                                id: m.id,
+                                text: m.content,
+                                isUser: !m.is_from_admin,
+                                timestamp: m.timestamp,
+                                audio_url: m.audio_url || null
+                            }));
+                            
+                            // Simple diff check to avoid scrolling if no new message
+                            if (JSON.stringify(newMessages) !== JSON.stringify(this.messages)) {
+                                this.messages = newMessages;
+                                this.scrollToBottom();
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Chat fetch error", e);
+                    }
+                },
+
+                async sendMessage() {
+                    if (!this.userInput.trim()) return;
+                    const content = this.userInput;
+                    this.userInput = "";
+                    
+                    // Optimistic update
+                    // this.messages.push({ text: content, isUser: true, timestamp: new Date().toISOString() });
+                    // this.scrollToBottom();
+                    
+                    try {
+                        const res = await fetch("/api/support-chat/", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": "{{ csrf_token }}"
+                            },
+                            body: JSON.stringify({ content: content })
+                        });
+                        const data = await res.json();
+                        if (data.status === 'sent') {
+                           this.fetchMessages();
+                        }
+                    } catch (e) {
+                        console.error("Send error", e);
+                        alert("Erreur d'envoi");
+                    }
+                },
+
+                async sendAudio() {
+                    if (!this.audioFile) return;
+                    const formData = new FormData();
+                    formData.append('audio', this.audioFile);
+                    try {
+                        const res = await fetch("/api/support-chat/", {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": "{{ csrf_token }}"
+                            },
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.status === 'sent') {
+                            this.fetchMessages();
+                        }
+                    } catch (e) {
+                        console.error("Audio send error", e);
+                        alert("Erreur d'envoi du message vocal");
+                    } finally {
+                        this.audioFile = null;
+                    }
+                },
+
+                scrollToBottom() {
+                    setTimeout(() => {
+                        const el = document.getElementById("support-chat-messages");
+                        if (el) el.scrollTop = el.scrollHeight;
+                    }, 100);
                 }
-            // if NOT set via local storage previously
-            } else {
-                if (document.documentElement.classList.contains('dark')) {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('color-theme', 'light');
-                } else {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('color-theme', 'dark');
+            };
+        }
+    </script>
+    
+    {% get_user_school_name as admin_label %}
+    <div id="web-assistant-container" x-data x-cloak translate="no">
+        
+        <div x-data="supportChatWidget()" x-init="init()" class="fixed bottom-24 right-5 z-40 print:hidden">
+
+            <!-- Chat Window -->
+            <div x-show="open" x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+                class="absolute bottom-16 right-0 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col"
+                style="height: 500px; display: none;">
+
+                <!-- Header -->
+                <div class="bg-indigo-600 p-4 text-white flex justify-between items-center shadow-md">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-white/20 p-2 rounded-full">
+                            <i class="fas fa-headset text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">{{ admin_label }}</h3>
+                            <p class="text-xs text-indigo-200">Réponse en direct</p>
+                        </div>
+                    </div>
+                    <button @click="open = false" class="text-white/80 hover:text-white transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Messages -->
+                <div id="support-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900 scroll-smooth">
+                    <div x-show="messages.length === 0" class="text-center text-gray-400 mt-10">
+                        <i class="fas fa-comments text-4xl mb-2"></i>
+                        <p>Posez votre question à l'administration.</p>
+                    </div>
+                    
+                    <template x-for="(msg, index) in messages" :key="index">
+                        <div :class="!msg.isUser ? 'flex justify-start' : 'flex justify-end'">
+                            <div :class="!msg.isUser ? 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-tl-none border border-gray-200 dark:border-gray-700' : 'bg-indigo-600 text-white rounded-tr-none shadow-indigo-500/30'"
+                                class="max-w-[85%] p-3 rounded-2xl shadow-sm text-sm relative group">
+                                <div class="text-[10px] uppercase font-semibold mb-1 opacity-70"
+                                     x-text="msg.isUser ? 'Vous' : '{{ admin_label }}'"></div>
+                                <p x-show="msg.text" x-text="msg.text" class="leading-relaxed"></p>
+                                <template x-if="msg.audio_url">
+                                    <audio :src="msg.audio_url" controls class="mt-2 w-full"></audio>
+                                </template>
+                                <span class="text-[10px] opacity-50 block mt-1 text-right"
+                                      x-text="new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-3 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center bg-gray-100 dark:bg-gray-900 rounded-full px-4 py-2 border border-transparent focus-within:border-indigo-500 transition-all shadow-inner">
+                        <input type="text" x-model="userInput" @keydown.enter="sendMessage()"
+                            placeholder="Écrivez votre message..."
+                            class="flex-1 bg-transparent border-none focus:ring-0 dark:text-white text-sm py-2 px-2 outline-none">
+
+                        <div class="flex items-center space-x-2 border-l border-gray-300 dark:border-gray-700 pl-2">
+                            <input type="file" x-ref="audioInput" class="hidden" accept="audio/*"
+                                   @change="audioFile = $event.target.files[0]; sendAudio(); $event.target.value = ''">
+                            <button @click="$refs.audioInput.click()"
+                                class="p-2 transition-all rounded-full text-gray-400 hover:text-indigo-600 hover:bg-gray-200 dark:hover:bg-gray-700"
+                                title="Message vocal">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button @click="sendMessage()"
+                                class="p-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 shadow-md transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                :disabled="!userInput.trim()">
+                                <i class="fas fa-paper-plane text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle Button -->
+            <button @click="open = !open; if(open) fetchMessages()"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-2xl transition-all hover:scale-110 active:scale-95 flex items-center justify-center w-16 h-16 group z-50">
+                <template x-if="!open">
+                    <div class="relative">
+                        <i class="fas fa-comment-alt text-2xl"></i>
+                        <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-white"></span>
+                        </span>
+                    </div>
+                </template>
+                <i class="fas fa-chevron-down text-2xl" x-show="open" style="display: none;"></i>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Force Update Modal (For Old Mobile App Clients) -->
+    <div id="forceUpdateModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-gray-900 rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-blue-500 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+            
+            <div class="mx-auto w-20 h-20 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mb-6 animate-bounce">
+                <i class="fas fa-rocket text-4xl text-blue-600 dark:text-blue-400"></i>
+            </div>
+            
+            <h2 class="text-3xl font-black text-gray-900 dark:text-white mb-4">Mise à jour Requise</h2>
+            
+            <p class="text-gray-600 dark:text-gray-300 mb-8 text-lg">
+                Une nouvelle version critique est disponible avec correction de l'upload de fichiers.
+            </p>
+            
+            <div class="space-y-4">
+                <a href="/media/Mon_Ecole.apk" download="Mon_Ecole.apk" 
+                   class="block w-full py-4 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">
+                    <i class="fab fa-android mr-2"></i> TÉLÉCHARGER LA DERNIÈRE MISE À JOUR
+                </a>
+                
+                <p class="text-xs text-gray-400 mt-4">
+                    Veuillez installer la mise à jour pour continuer à utiliser l'application.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for Mobile App User Agent
+            const ua = navigator.userAgent;
+            // Detect "MonEcoleApp" OR generic Android WebView (wv)
+            const isMonEcoleApp = ua.includes('MonEcoleApp');
+            const isWebView = ua.includes('wv') && ua.includes('Android');
+            
+            const isMobileApp = isMonEcoleApp || isWebView;
+            
+            if (isMobileApp) {
+                // Parse version if available (e.g. "MonEcoleApp/1.0.4")
+                const versionMatch = ua.match(/MonEcoleApp\/(\d+\.\d+\.\d+)/);
+                // If version not found (e.g. generic WebView or old app), assume 1.0.0
+                const currentVersion = versionMatch ? versionMatch[1] : "1.0.0"; 
+                
+                // Target version
+                const targetVersion = "1.0.10";
+                
+                // Semantic Version Comparison
+                const compareVersions = (v1, v2) => {
+                    const p1 = v1.split('.').map(Number);
+                    const p2 = v2.split('.').map(Number);
+                    for (let i = 0; i < 3; i++) {
+                        const n1 = p1[i] || 0;
+                        const n2 = p2[i] || 0;
+                        if (n1 > n2) return 1;
+                        if (n1 < n2) return -1;
+                    }
+                    return 0;
+                };
+
+                // Check if current < target
+                const isOldApp = compareVersions(currentVersion, targetVersion) < 0;
+                
+                // Only show if it's an old app (detected via UA) OR it's a generic WebView (likely old)
+                // BUT if we detected a version and it's >= target, do NOT show.
+                if (isOldApp || (isGenericWebView && !versionMatch)) {
+                     const modal = document.getElementById('forceUpdateModal');
+                     // Only show modal if we are SURE it's not the new version
+                     // For generic webview, we can't be sure, but we assume old.
+                     // However, since new app sends UA, if we don't see UA, it's likely old.
+                     
+                     if (modal) {
+                         modal.classList.remove('hidden');
+                         document.body.style.overflow = 'hidden';
+                     }
                 }
+            }
+
+            // Hide Web Assistant in Mobile App (Aggressive)
+            if (isMobileApp) {
+                const removeAssistant = () => {
+                    const webAssistant = document.getElementById('web-assistant-container');
+                    if (webAssistant) {
+                        webAssistant.style.display = 'none'; // Immediate hide
+                        webAssistant.remove(); // Then remove
+                    }
+                };
+                
+                // Run immediately
+                removeAssistant();
+                
+                // Run repeatedly to catch late renders
+                const intervalId = setInterval(removeAssistant, 500);
+                
+                // Stop after 10 seconds to save resources
+                setTimeout(() => clearInterval(intervalId), 10000);
             }
         });
     </script>
 </body>
+
 </html>

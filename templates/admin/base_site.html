@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load school_tags %}
+
+{% block title %}{% get_user_school_name %}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">
+    {% get_user_school_name %}
+</a></h1>
+{% endblock %}
+
+{% block nav-global %}
+{% if user.is_authenticated %}
+    <div style="float: right; padding: 10px; color: white;">
+        {% if user.school_profile.school %}
+            <strong>École : {{ user.school_profile.school.name }}</strong> | 
+        {% endif %}
+        Bienvenue, {{ user.username }}
+    </div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

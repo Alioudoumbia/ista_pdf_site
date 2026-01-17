@@ -1,28 +1,30 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import TemplateView, ListView, DetailView, CreateView
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib import messages
 from django.db.models import Q, Count, F
 from django.core.paginator import Paginator
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from django.views.decorators.vary import vary_on_cookie
 from django.urls import reverse, reverse_lazy
 import json
 from .models import Document, Filiere, Module, CategorieDocument, AnneeScolaire, Enseignant
-from .forms import DocumentUploadForm, DocumentFilterForm
+from .forms import DocumentUploadForm, SearchForm, SignUpForm, UserUpdateForm, ProfileUpdateForm
+from school.models import UserProfile
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 
 class HomeView(TemplateView):
     template_name = 'documents/index.html'
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['total_documents'] = Document.objects.count()
-        context['latest_documents'] = Document.objects.select_related('module', 'annee_scolaire').order_by('-date_upload')[:6]
-        context['filieres'] = Filiere.objects.all()
-        context['categories'] = CategorieDocument.objects.all()
-        return context
+    def get(self, request, *args, **kwargs):
+        return redirect('school:home')
+
+
+class AboutView(TemplateView):
+    template_name = 'documents/about.html'
 
 class DocumentListView(ListView):
     model = Document
@@ -93,33 +95,38 @@ def search_autocomplete(request):
     results = [{'id': doc.id, 'label': doc.titre, 'value': doc.titre} for doc in documents]
     return JsonResponse(results, safe=False)
 
-class UploadSuccessView(TemplateView):
+class UploadSuccessView(LoginRequiredMixin, TemplateView):
     template_name = 'documents/upload_success.html'
 
-class SearchView(ListView):
-    template_name = 'documents/search.html'
-    context_object_name = 'documents'
-    paginate_by = 10
+@login_required
+def search_view(request): 
+    form = SearchForm(request.GET or None) 
+    results = [] 
+    
+    if form.is_valid(): 
+        query = form.cleaned_data.get('q', '') 
+        results = Document.objects.filter(est_public=True) 
+        
+        if query: 
+            results = results.filter( 
+                Q(titre__icontains=query) | 
+                Q(description__icontains=query) | 
+                Q(module__nom__icontains=query) | 
+                Q(enseignant__nom__icontains=query) | 
+                Q(enseignant__prenom__icontains=query) 
+            ) 
+    
+    paginator = Paginator(results, 12) 
+    page_number = request.GET.get('page') 
+    page_obj = paginator.get_page(page_number) 
+    
+    return render(request, 'documents/search.html', { 
+        'form': form, 
+        'results': page_obj, 
+        'query': request.GET.get('q', '') 
+    })
 
-    def get_queryset(self):
-        query = self.request.GET.get('q', '')
-        if query:
-            return Document.objects.filter(
-                Q(titre__icontains=query) |
-                Q(description__icontains=query) |
-                Q(mots_cles__icontains=query) |
-                Q(module__nom__icontains=query) |
-                Q(enseignant__nom__icontains=query) |
-                Q(enseignant__prenom__icontains=query)
-            ).filter(est_public=True).select_related('module', 'categorie')
-        return Document.objects.none()
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['query'] = self.request.GET.get('q', '')
-        context['total_results'] = self.get_queryset().count()
-        return context
-
+@login_required
 def autocomplete_search(request):
     query = request.GET.get('q', '')
     results = []
@@ -147,15 +154,40 @@ def autocomplete_search(request):
             })
     return JsonResponse(results, safe=False)
 
-class FiliereListView(ListView):
-    model = Filiere
-    template_name = 'documents/filiere_list.html'
-    context_object_name = 'filieres'
+class FiliereListView(ListView): 
+    model = Filiere 
+    template_name = 'documents/filiere_list.html' 
+    context_object_name = 'filieres' 
+    
+    def get_context_data(self, **kwargs): 
+        context = super().get_context_data(**kwargs) 
+        for filiere in context['filieres']: 
+            filiere.document_count = Document.objects.filter( 
+                module__filiere=filiere, 
+                est_public=True 
+            ).count() 
+            filiere.cached_modules = Module.objects.filter(filiere=filiere) 
+        return context 
 
-    def get_queryset(self):
-        return Filiere.objects.annotate(
-            doc_count=Count('modules__documents')
-        ).order_by('nom')
+class ModuleListView(LoginRequiredMixin, ListView): 
+    model = Module 
+    template_name = 'documents/module_list.html' 
+    context_object_name = 'modules' 
+    
+    def get_queryset(self): 
+        filiere_id = self.kwargs.get('filiere_id') 
+        if filiere_id: 
+            return Module.objects.filter(filiere_id=filiere_id) 
+        return Module.objects.all() 
+    
+    def get_context_data(self, **kwargs): 
+        context = super().get_context_data(**kwargs) 
+        for module in context['modules']: 
+            module.document_count = Document.objects.filter( 
+                module=module, 
+                est_public=True 
+            ).count() 
+        return context
 
 class ModuleDetailView(DetailView):
     model = Module
@@ -170,6 +202,7 @@ class ModuleDetailView(DetailView):
         ).select_related('categorie', 'enseignant').order_by('-date_upload')
         return context
 
+@login_required
 def statistics_view(request):
     stats = {
         'total_documents': Document.objects.filter(est_public=True).count(),
@@ -194,14 +227,70 @@ def statistics_view(request):
     }
     return JsonResponse(stats)
 
-class DocumentUploadView(LoginRequiredMixin, CreateView):
+class DocumentUploadView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Document
     form_class = DocumentUploadForm
     template_name = 'documents/upload.html'
-    success_url = reverse_lazy('documents:upload_success')
-
+    success_url = '/'
+    
+    def test_func(self):
+        return self.request.user.is_superuser
+    
     def form_valid(self, form):
         form.instance.upload_par = self.request.user
-        response = super().form_valid(form)
-        messages.success(self.request, f"Document '{form.instance.titre}' uploadé avec succès!")
-        return response
+        messages.success(self.request, "Document uploadé avec succès!")
+        return super().form_valid(form)
+
+def toggle_dark_mode(request):
+    current_mode = request.session.get('dark_mode', False)
+    request.session['dark_mode'] = not current_mode
+    return JsonResponse({'dark_mode': request.session['dark_mode']})
+
+def register(request):
+    # Désactivé temporairement ou restreint
+    # Si vous voulez le désactiver complètement, vous pouvez rediriger vers login
+    # return redirect('login')
+    
+    # Pour l'instant, je le laisse accessible mais on pourra le supprimer
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            
+            # Create UserProfile for the parent
+            school = form.cleaned_data.get('school')
+            if school:
+                UserProfile.objects.create(user=user, school=school, role='parent')
+            
+            login(request, user)
+            messages.success(request, f'Bienvenue {user.username} ! Votre compte a été créé.')
+            return redirect('school:home')
+    else:
+        form = SignUpForm()
+    return render(request, 'registration/register.html', {'form': form})
+
+@login_required
+def profile_view(request):
+    return render(request, 'documents/profile.html')
+
+@login_required
+def profile_update(request):
+    if request.method == 'POST':
+        u_form = UserUpdateForm(request.POST, instance=request.user)
+        p_form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user.profile)
+        if u_form.is_valid() and p_form.is_valid():
+            u_form.save()
+            p_form.save()
+            messages.success(request, 'Votre profil a été mis à jour !')
+            return redirect('documents:profile')
+    else:
+        u_form = UserUpdateForm(instance=request.user)
+        p_form = ProfileUpdateForm(instance=request.user.profile)
+
+    context = {
+        'u_form': u_form,
+        'p_form': p_form
+    }
+
+    return render(request, 'documents/profile_update.html', context)

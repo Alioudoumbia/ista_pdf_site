@@ -71,13 +71,6 @@ class DocumentAdmin(admin.ModelAdmin):
         ('Classification', { 
             'fields': ('module', 'categorie', 'enseignant', 'annee_scolaire') 
         }), 
-        ('Métadonnées', { 
-            'fields': ( 
-                'date_upload', 'date_modification', 'nombre_vues', 
-                'taille_fichier', 'nombre_pages', 'upload_par' 
-            ), 
-            'classes': ('collapse',) 
-        }), 
     ) 
     actions = ['make_public', 'make_private'] 
     
@@ -115,6 +108,6 @@ class ConsultationAdmin(admin.ModelAdmin):
     readonly_fields = ['document', 'ip_address', 'user_agent', 'date_consultation', 'duree'] 
 
 # Customisation de l'admin site 
-admin.site.site_header = "ISTA TechnoLab - Administration des Documents" 
-admin.site.site_title = "ISTA TechnoLab Admin" 
-admin.site.index_title = "Bienvenue dans l'administration du site"
+admin.site.site_header = "Mon Administration" 
+admin.site.site_title = "Mon Administration" 
+admin.site.index_title = "Bienvenue dans l'administration de Mon Ecole"

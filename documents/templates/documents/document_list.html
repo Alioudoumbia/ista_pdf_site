@@ -83,6 +83,11 @@
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {% for doc in documents %}
                 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 dark:border-gray-700 group flex flex-col h-full">
+                    {% if doc.image_apercu %}
+                    <div class="h-48 w-full overflow-hidden rounded-t-xl bg-gray-100 border-b border-gray-100 dark:border-gray-700">
+                         <img src="{{ doc.image_apercu.url }}" alt="Aperçu de {{ doc.titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    {% endif %}
                     <div class="p-6 flex-1">
                         <div class="flex items-center justify-between mb-4">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">

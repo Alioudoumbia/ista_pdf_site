@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Mon Ecole{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <i class="fas fa-bell text-blue-600 mr-2"></i> Vos Notifications
+        </h2>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for notification in notifications %}
+            <li class="{% if not notification.is_read %}bg-blue-50 dark:bg-blue-900/20{% endif %} hover:bg-gray-50 dark:hover:bg-gray-700 transition duration-150 ease-in-out">
+                <a href="{% url 'school:mark_notification_read' notification.pk %}" class="block focus:outline-none">
+                    <div class="px-4 py-4 sm:px-6">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-medium text-blue-600 dark:text-blue-400 truncate">
+                                {{ notification.message }}
+                            </p>
+                            <div class="ml-2 flex-shrink-0 flex">
+                                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if notification.is_read %}bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300{% else %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200{% endif %}">
+                                    {% if notification.is_read %}Lu{% else %}Nouveau{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-2 sm:flex sm:justify-between">
+                            <div class="sm:flex">
+                                <p class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                    <i class="far fa-clock mr-1.5 text-gray-400 dark:text-gray-500"></i>
+                                    {{ notification.date_created|date:"d/m/Y H:i" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            {% empty %}
+            <li class="px-4 py-12 text-center">
+                <i class="fas fa-bell-slash text-gray-400 text-4xl mb-3"></i>
+                <p class="text-gray-500 dark:text-gray-400">Aucune notification pour le moment.</p>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

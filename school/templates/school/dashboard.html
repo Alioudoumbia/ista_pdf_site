@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord - Mon Ecole{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white">Mes Enfants</h1>
+        <a href="{% url 'school:link_child' %}"
+           class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 shadow-lg shadow-blue-500/30 transition-all hover:scale-105 active:scale-95">
+            <i class="fas fa-plus mr-2 text-sm"></i>
+            <span>Ajouter un enfant</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for child in children %}
+        <a href="{% url 'school:child_detail' pk=child.pk %}" class="block group">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-white/20 dark:border-gray-700/50 backdrop-blur-sm">
+                <div class="relative h-56 bg-gray-200 dark:bg-gray-700">
+                    {% if child.photo %}
+                    <img src="{{ child.photo.url }}" alt="{{ child.first_name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div
+                        class="flex items-center justify-center h-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                        <i class="fas fa-user-graduate text-6xl text-gray-300 dark:text-gray-600"></i>
+                    </div>
+                    {% endif %}
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <span class="text-white font-bold text-sm tracking-wide">Voir le profil <i
+                                class="fas fa-arrow-right ml-2 text-xs"></i></span>
+                    </div>
+                    <div class="absolute top-4 left-4">
+                        <span
+                            class="px-3 py-1 bg-blue-600 text-white text-[10px] font-black rounded-full shadow-lg uppercase tracking-widest">{{ child.classe }}</span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h2 class="text-xl font-black text-gray-900 dark:text-white mb-6">{{ child.first_name }} {{ child.last_name }}</h2>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div
+                            class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-2xl text-center relative overflow-hidden group-hover:bg-blue-100/50 dark:group-hover:bg-blue-900/50 transition-all border border-blue-100/50 dark:border-blue-800/30">
+                            <span
+                                class="block text-2xl font-black text-blue-700 dark:text-blue-300 leading-none mb-1">{{ child.absences.count|default:0 }}</span>
+                            <span
+                                class="text-blue-600/60 dark:text-blue-400/60 text-[9px] font-black uppercase tracking-tighter">Absences</span>
+                            {% if child.absences.count > 0 %}
+                            <div class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-bl-lg animate-pulse"></div>
+                            {% endif %}
+                        </div>
+                        <div
+                            class="bg-green-50 dark:bg-green-900/30 p-4 rounded-2xl text-center relative overflow-hidden group-hover:bg-green-100/50 dark:group-hover:bg-green-900/50 transition-all border border-green-100/50 dark:border-green-800/30">
+                            <span
+                                class="block text-2xl font-black text-green-700 dark:text-green-300 leading-none mb-1">{{ child.bulletins.count|default:0 }}</span>
+                            <span
+                                class="text-green-600/60 dark:text-green-400/60 text-[9px] font-black uppercase tracking-tighter">Bulletins</span>
+                            {% if child.bulletins.count > 0 %}
+                            <div class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-bl-lg animate-pulse"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div
+            class="col-span-full text-center py-20 bg-white/50 dark:bg-gray-800/50 backdrop-blur-xl rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-700">
+            <div
+                class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-blue-50 dark:bg-blue-900/40 mb-6">
+                <i class="fas fa-child text-3xl text-blue-600 dark:text-blue-300"></i>
+            </div>
+            <h3 class="text-xl font-black text-gray-900 dark:text-white mb-3">Aucun enfant trouvé</h3>
+            <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 font-medium">Liez vos enfants pour accéder
+                à leurs notes, absences et actualités scolaire.</p>
+            <a href="{% url 'school:link_child' %}"
+                class="inline-flex items-center px-10 py-4 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 shadow-xl shadow-blue-500/30 transition-all hover:scale-105 active:scale-95">
+                <i class="fas fa-plus mr-3 text-sm"></i> Lier mon enfant
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if primary_child %}
+    <div class="mt-12 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <p class="text-xs font-black uppercase tracking-widest text-blue-500/80 mb-1">Suivi en temps réel</p>
+                <h2 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white">
+                    Évolution de {{ primary_child.first_name }}
+                </h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Moyennes mensuelles, progression générale et comparaison avec la classe.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                {% if children|length > 1 %}
+                <form method="get" class="flex items-center gap-2 bg-white dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-2xl px-3 py-2 shadow-sm">
+                    <span class="text-xs font-bold text-gray-500 dark:text-gray-400">Enfant sélectionné</span>
+                    <select name="child" onchange="this.form.submit()" class="text-xs font-bold bg-transparent border-none focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100">
+                        {% for child in children %}
+                        <option value="{{ child.id }}" {% if primary_child.id == child.id %}selected{% endif %}>
+                            {{ child.first_name }} {{ child.last_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% endif %}
+                <div class="flex items-center px-4 py-2 rounded-2xl bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800/50">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
+                    <span class="text-xs font-bold text-blue-700 dark:text-blue-300">Moyenne de {{ primary_child.first_name }}</span>
+                </div>
+                <div class="flex items-center px-4 py-2 rounded-2xl bg-violet-50 dark:bg-violet-900/30 border border-violet-100 dark:border-violet-800/50">
+                    <span class="w-2 h-2 rounded-full bg-violet-500 mr-2"></span>
+                    <span class="text-xs font-bold text-violet-700 dark:text-violet-300">Moyenne de la classe</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-black text-gray-800 dark:text-gray-100 uppercase tracking-widest">
+                        Évolution des moyennes
+                    </h3>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                        Année scolaire en cours
+                    </div>
+                </div>
+                <div class="h-64">
+                    <canvas id="monthlyStatsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6 flex flex-col justify-between">
+                <div>
+                    <p class="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">Progression globale</p>
+                    <div class="flex items-center mb-4">
+                        {% if stats_progression_trend == "up" %}
+                        <div class="flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 mr-3">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        {% elif stats_progression_trend == "down" %}
+                        <div class="flex items-center justify-center w-10 h-10 rounded-2xl bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-300 mr-3">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        {% elif stats_progression_trend == "equal" %}
+                        <div class="flex items-center justify-center w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 mr-3">
+                            <i class="fas fa-arrows-alt-h"></i>
+                        </div>
+                        {% else %}
+                        <div class="flex items-center justify-center w-10 h-10 rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300 mr-3">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <div class="text-2xl font-black text-gray-900 dark:text-white">
+                                {% if stats_progression_delta %}
+                                    {% if stats_progression_delta > 0 %}+{% endif %}{{ stats_progression_delta }} pts
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">
+                                {% if stats_progression_trend == "up" %}
+                                    Progression positive sur le dernier mois
+                                {% elif stats_progression_trend == "down" %}
+                                    Légère baisse sur le dernier mois
+                                {% elif stats_progression_trend == "equal" %}
+                                    Niveau stable par rapport au mois précédent
+                                {% else %}
+                                    En attente de suffisamment de notes
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">Forces par matière</p>
+                    <div class="h-40">
+                        <canvas id="radarStatsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div class="xl:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-black text-gray-800 dark:text-gray-100 uppercase tracking-widest">
+                        Mur de l'excellence
+                    </h3>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-bold">
+                            <i class="fas fa-star mr-2 text-amber-400"></i>
+                            Récompenses de la classe
+                        </span>
+                    </div>
+                </div>
+                {% if top_distinction_students %}
+                <div class="space-y-4">
+                    {% for s in top_distinction_students %}
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-900/40 rounded-2xl p-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 mr-3">
+                                {% if s.photo %}
+                                <img src="{{ s.photo.url }}" alt="{{ s.first_name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-400"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ s.first_name }} {{ s.last_name }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ s.classe }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-black text-amber-500 mr-1">{{ s.total_stars }}</span>
+                            <i class="fas fa-star text-amber-400"></i>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Aucun élève récompensé pour le moment dans la classe de {{ primary_child.first_name }}.
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6">
+                <h3 class="text-sm font-black text-gray-800 dark:text-gray-100 uppercase tracking-widest mb-4">
+                    Récompenses de {{ primary_child.first_name }}
+                </h3>
+                <div class="grid grid-cols-1 gap-3 mb-4">
+                    <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-50 dark:bg-blue-900/30">
+                        <div class="flex items-center">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black mr-3">
+                                {{ distinction_counts.academic|default:0 }}
+                            </span>
+                            <span class="text-xs font-bold text-blue-800 dark:text-blue-200">Étoiles académiques</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30">
+                        <div class="flex items-center">
+                            <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black mr-3">
+                                {{ distinction_counts.behavior|default:0 }}
+                            </span>
+                            <span class="text-xs font-bold text-emerald-800 dark:text-emerald-200">Étoiles de comportement</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-900/30">
+                        <div class="flex items-center">
+                            <span class="w-7 h-7 rounded-full bg-purple-500 text-white flex items-center justify-center text-xs font-black mr-3">
+                                {{ distinction_counts.progress|default:0 }}
+                            </span>
+                            <span class="text-xs font-bold text-purple-800 dark:text-purple-200">Étoiles de progression</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                    {% if distinctions %}
+                    {% for d in distinctions|slice:":6" %}
+                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-gray-50 dark:bg-gray-900/40">
+                        <div class="mt-1">
+                            <i class="fas fa-star text-amber-400"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs font-bold text-gray-800 dark:text-gray-100">
+                                {{ d.get_star_type_display }}
+                            </p>
+                            {% if d.comment %}
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                {{ d.comment }}
+                            </p>
+                            {% endif %}
+                            <p class="text-[10px] text-gray-400 mt-1">
+                                {{ d.created_at|date:"d/m/Y à H:i" }}
+                            </p>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-xs font-black text-amber-500">{{ d.stars }}x</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                        Aucune distinction enregistrée pour le moment.
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if primary_child %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function() {
+        var monthlyCanvas = document.getElementById('monthlyStatsChart');
+        var radarCanvas = document.getElementById('radarStatsChart');
+        if (!monthlyCanvas && !radarCanvas) {
+            return;
+        }
+
+        var monthlyLabels = JSON.parse('{{ stats_monthly_labels_json|default:"[]"|escapejs }}');
+        var monthlyChildAvgs = JSON.parse('{{ stats_monthly_child_avgs_json|default:"[]"|escapejs }}');
+        var monthlyClassAvgs = JSON.parse('{{ stats_monthly_class_avgs_json|default:"[]"|escapejs }}');
+        var radarLabels = JSON.parse('{{ stats_radar_labels_json|default:"[]"|escapejs }}');
+        var radarChildAvgs = JSON.parse('{{ stats_radar_child_avgs_json|default:"[]"|escapejs }}');
+        var radarClassAvgs = JSON.parse('{{ stats_radar_class_avgs_json|default:"[]"|escapejs }}');
+
+        if (monthlyCanvas && window.Chart && monthlyLabels.length) {
+            var ctxLine = monthlyCanvas.getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: monthlyLabels,
+                    datasets: [
+                        {
+                            label: 'Élève',
+                            data: monthlyChildAvgs,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#2563eb'
+                        },
+                        {
+                            label: 'Classe',
+                            data: monthlyClassAvgs,
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.12)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#a855f7'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 20,
+                            ticks: {
+                                stepSize: 2
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (radarCanvas && window.Chart && radarLabels.length) {
+            var ctxRadar = radarCanvas.getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: radarLabels,
+                    datasets: [
+                        {
+                            label: 'Élève',
+                            data: radarChildAvgs,
+                            borderColor: '#22c55e',
+                            backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                            borderWidth: 1.5,
+                            pointBackgroundColor: '#22c55e'
+                        },
+                        {
+                            label: 'Classe',
+                            data: radarClassAvgs,
+                            borderColor: '#6b7280',
+                            backgroundColor: 'rgba(107, 114, 128, 0.15)',
+                            borderWidth: 1.5,
+                            pointBackgroundColor: '#6b7280'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            suggestedMax: 20,
+                            ticks: {
+                                display: false
+                            },
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.25)'
+                            },
+                            angleLines: {
+                                color: 'rgba(148, 163, 184, 0.25)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}À propos - ISTA TechnoLab PDF{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-16">
+        <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white sm:text-5xl sm:tracking-tight lg:text-6xl">
+            L'École de l'<span class="text-blue-600 dark:text-blue-400">Excellence</span>
+        </h1>
+        <p class="max-w-2xl mt-5 mx-auto text-xl text-gray-500 dark:text-gray-300">
+            Une plateforme pensée pour les parents : suivez, accompagnez et sécurisez la réussite de votre enfant en toute simplicité.
+        </p>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden mb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2">
+            <div class="p-8 lg:p-12 flex flex-col justify-center">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Pourquoi nous choisir ?</h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                    Nous offrons aux parents les outils nécessaires pour s'impliquer efficacement dans la vie scolaire de leurs enfants, garantissant ainsi leur épanouissement et leur succès.
+                </p>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-chart-line text-green-500 text-xl mt-1"></i>
+                        </div>
+                        <p class="ml-3 text-base text-gray-600 dark:text-gray-300">
+                            <strong>Suivi en temps réel :</strong> Notes, bulletins et progression académique accessibles 24/7.
+                        </p>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-shield-alt text-green-500 text-xl mt-1"></i>
+                        </div>
+                        <p class="ml-3 text-base text-gray-600 dark:text-gray-300">
+                            <strong>Sécurité & Présence :</strong> Soyez notifié instantanément des absences et retards.
+                        </p>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-comments text-green-500 text-xl mt-1"></i>
+                        </div>
+                        <p class="ml-3 text-base text-gray-600 dark:text-gray-300">
+                            <strong>Communication fluide :</strong> Un lien direct et constant avec l'administration et les enseignants.
+                        </p>
+                    </li>
+                </ul>
+            </div>
+            <div class="bg-blue-600 dark:bg-blue-900 p-8 lg:p-12 flex items-center justify-center">
+                <div class="text-center text-white">
+                    <i class="fas fa-user-graduate text-9xl opacity-20 mb-8"></i>
+                    <h3 class="text-2xl font-bold mb-4">L'avenir de votre enfant</h3>
+                    <p class="mb-8 opacity-90">
+                        Donnez-lui toutes les chances de réussir avec un encadrement moderne et bienveillant.
+                    </p>
+                    <a href="{% url 'login' %}" class="inline-block bg-white text-blue-600 font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition-colors shadow-lg">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Espace Parents
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12">Nos Engagements</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Engagement 1 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="h-24 w-24 rounded-full bg-blue-100 dark:bg-blue-900 mx-auto mb-4 flex items-center justify-center text-blue-600 dark:text-blue-300 text-3xl">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Confidentialité</h3>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                    Vos données et celles de vos enfants sont protégées avec les plus hauts standards de sécurité.
+                </p>
+            </div>
+            
+            <!-- Engagement 2 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="h-24 w-24 rounded-full bg-green-100 dark:bg-green-900 mx-auto mb-4 flex items-center justify-center text-green-600 dark:text-green-300 text-3xl">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Innovation</h3>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                    Des outils pédagogiques à la pointe de la technologie pour un apprentissage facilité.
+                </p>
+            </div>
+
+            <!-- Engagement 3 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="h-24 w-24 rounded-full bg-purple-100 dark:bg-purple-900 mx-auto mb-4 flex items-center justify-center text-purple-600 dark:text-purple-300 text-3xl">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Support Dédié</h3>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                    Une équipe administrative toujours disponible pour répondre à vos questions et vous accompagner.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

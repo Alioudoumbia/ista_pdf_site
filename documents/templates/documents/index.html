@@ -1,128 +1,95 @@
 {% extends 'base.html' %}
 
+{% block title %}Accueil - Mon Ecole{% endblock %}
+
 {% block content %}
-<div class="relative overflow-hidden">
+<div class="relative overflow-hidden bg-gray-50 dark:bg-gray-900">
     <!-- Hero Section -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
         <div class="text-center">
-            <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
-                <span class="block">La plateforme de partage</span>
-                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-purple-600 dark:from-primary-400 dark:to-purple-400">pour l'excellence académique</span>
+            <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white sm:text-5xl md:text-6xl mb-6">
+                <span class="block">Plateforme de Gestion</span>
+                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">Mon Ecole</span>
             </h1>
             <p class="mt-3 max-w-md mx-auto text-base text-gray-500 dark:text-gray-400 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-                Accédez à des centaines de cours, TD, TP et examens partagés par vos enseignants et collègues de l'ISTA TechnoLab.
+                Suivez la scolarité de vos enfants en temps réel : Bulletins, Absences, Paiements et Actualités.
             </p>
-            <div class="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
-                <div class="rounded-md shadow">
-                    <a href="{% url 'documents:document_list' %}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 md:py-4 md:text-lg md:px-10 transition-transform hover:scale-105 duration-200">
-                        Explorer les cours
-                    </a>
-                </div>
-            </div>
         </div>
-    </div>
-    
-    <!-- Background blob -->
-    <div class="absolute top-0 left-1/2 w-full -translate-x-1/2 h-full z-0 overflow-hidden pointer-events-none opacity-30 dark:opacity-20">
-        <div class="absolute top-[10%] left-[20%] w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
-        <div class="absolute top-[10%] right-[20%] w-72 h-72 bg-primary-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
-        <div class="absolute -bottom-8 left-[40%] w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
     </div>
 </div>
 
-<!-- Stats Section -->
-<div class="bg-white dark:bg-gray-800 py-12 border-y border-gray-100 dark:border-gray-700">
+<!-- Navigation Rapide (Style ancien Documents) -->
+<div class="bg-white dark:bg-gray-800 py-10 border-b border-gray-100 dark:border-gray-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <div class="bg-gray-50 dark:bg-gray-700 overflow-hidden shadow rounded-lg p-5 text-center transform hover:-translate-y-1 transition-transform duration-300">
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Total Documents</dt>
-                <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">{{ total_documents }}</dd>
-            </div>
-            <div class="bg-gray-50 dark:bg-gray-700 overflow-hidden shadow rounded-lg p-5 text-center transform hover:-translate-y-1 transition-transform duration-300">
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Filières</dt>
-                <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">{{ filieres.count }}</dd>
-            </div>
-            <div class="bg-gray-50 dark:bg-gray-700 overflow-hidden shadow rounded-lg p-5 text-center transform hover:-translate-y-1 transition-transform duration-300">
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Catégories</dt>
-                <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">{{ categories.count }}</dd>
-            </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">Accès Rapide</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Bulletins (Anciennement Cours) -->
+            <a href="{% if user.is_authenticated %}{% url 'school:dashboard' %}?tab=bulletins{% else %}{% url 'login' %}{% endif %}" class="flex flex-col items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors group border border-gray-100 dark:border-gray-600 hover:border-blue-200 dark:hover:border-blue-700">
+                <div class="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300 mb-3 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-book-open text-xl"></i>
+                </div>
+                <span class="font-semibold text-gray-900 dark:text-white text-center">Bulletins</span>
+            </a>
+
+            <!-- Absences et Retards (Anciennement TD) -->
+            <a href="{% if user.is_authenticated %}{% url 'school:dashboard' %}?tab=absences{% else %}{% url 'login' %}{% endif %}" class="flex flex-col items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/30 transition-colors group border border-gray-100 dark:border-gray-600 hover:border-purple-200 dark:hover:border-purple-700">
+                <div class="h-12 w-12 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-600 dark:text-purple-300 mb-3 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-user-clock text-xl"></i>
+                </div>
+                <span class="font-semibold text-gray-900 dark:text-white text-center">Absences & Retards</span>
+            </a>
+
+            <!-- Retard de Paiement (Anciennement TP) -->
+            <a href="{% if user.is_authenticated %}{% url 'school:dashboard' %}?tab=payments{% else %}{% url 'login' %}{% endif %}" class="flex flex-col items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors group border border-gray-100 dark:border-gray-600 hover:border-green-200 dark:hover:border-green-700">
+                <div class="h-12 w-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-600 dark:text-green-300 mb-3 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-money-bill-wave text-xl"></i>
+                </div>
+                <span class="font-semibold text-gray-900 dark:text-white text-center">Retard de Paiement</span>
+            </a>
+
+            <!-- Actus de l'école (Anciennement Examens) -->
+            <a href="#news-section" class="flex flex-col items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors group border border-gray-100 dark:border-gray-600 hover:border-red-200 dark:hover:border-red-700">
+                <div class="h-12 w-12 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center text-red-600 dark:text-red-300 mb-3 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-newspaper text-xl"></i>
+                </div>
+                <span class="font-semibold text-gray-900 dark:text-white text-center">Actus de l'école</span>
+            </a>
         </div>
     </div>
 </div>
 
-<!-- Latest Documents -->
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Derniers ajouts</h2>
-        <a href="{% url 'documents:document_list' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-500 font-medium flex items-center gap-1">
-            Tout voir <i class="fas fa-arrow-right text-xs"></i>
-        </a>
-    </div>
-
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {% for doc in latest_documents %}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 dark:border-gray-700 group flex flex-col h-full">
-            <div class="p-6 flex-1">
-                <div class="flex items-center justify-between mb-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
-                        {{ doc.categorie.nom|default:"Document" }}
-                    </span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">{{ doc.date_upload|date:"d M Y" }}</span>
-                </div>
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">
-                    <a href="{% url 'documents:document_detail' pk=doc.pk %}">{{ doc.titre }}</a>
-                </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{{ doc.description|default:"Aucune description." }}</p>
-                
-                <div class="flex items-center text-xs text-gray-500 dark:text-gray-400 gap-3">
-                    <div class="flex items-center gap-1">
-                        <i class="fas fa-layer-group"></i> {{ doc.module.nom }}
+<div id="news-section" class="container mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">Dernières Actualités</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% if news_list %}
+            {% for news in news_list %}
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                {% if news.image %}
+                <img src="{{ news.image.url }}" alt="{{ news.title }}" class="w-full h-48 object-cover">
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                        <i class="far fa-calendar-alt mr-2"></i>
+                        {{ news.date_posted|date:"d M Y" }}
                     </div>
-                    {% if doc.taille_fichier %}
-                    <div class="flex items-center gap-1">
-                        <i class="fas fa-file-alt"></i> {{ doc.taille_fichier }}
-                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ news.title }}</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
+                        {{ news.content }}
+                    </p>
+                    {% if news.file %}
+                    <a href="{{ news.file.url }}" class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
+                        <i class="fas fa-download mr-2"></i> Télécharger la pièce jointe
+                    </a>
                     {% endif %}
                 </div>
             </div>
-            <div class="bg-gray-50 dark:bg-gray-700/50 px-6 py-3 rounded-b-xl border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <div class="h-6 w-6 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs text-gray-600 dark:text-gray-300 font-bold">
-                        {{ doc.enseignant.nom|slice:":1" }}{{ doc.enseignant.prenom|slice:":1" }}
-                    </div>
-                    <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ doc.enseignant.nom }}</span>
-                </div>
-                <a href="{% url 'documents:document_detail' pk=doc.pk %}" class="text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                    <i class="fas fa-download"></i>
-                </a>
-            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-span-full text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <i class="fas fa-newspaper text-gray-400 text-5xl mb-4"></i>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">Aucune actualité pour le moment.</p>
         </div>
-        {% empty %}
-        <div class="col-span-full text-center py-12">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
-                <i class="fas fa-folder-open text-gray-400 text-2xl"></i>
-            </div>
-            <p class="text-gray-500 dark:text-gray-400">Aucun document partagé pour le moment.</p>
-        </div>
-        {% endfor %}
+        {% endif %}
     </div>
 </div>
-
-<style>
-    @keyframes blob {
-        0% { transform: translate(0px, 0px) scale(1); }
-        33% { transform: translate(30px, -50px) scale(1.1); }
-        66% { transform: translate(-20px, 20px) scale(0.9); }
-        100% { transform: translate(0px, 0px) scale(1); }
-    }
-    .animate-blob {
-        animation: blob 7s infinite;
-    }
-    .animation-delay-2000 {
-        animation-delay: 2s;
-    }
-    .animation-delay-4000 {
-        animation-delay: 4s;
-    }
-</style>
 {% endblock %}

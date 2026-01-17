@@ -1,8 +1,10 @@
 from django.db import models
-from django.core.validators import FileExtensionValidator
 from django.urls import reverse
+from django.core.files.base import ContentFile
 import django.utils.timezone
 import os
+from .utils import extract_pdf_metadata, generate_pdf_thumbnail
+from .validators import validate_pdf_file, validate_file_size
 
 class Filiere(models.Model):
     nom = models.CharField(max_length=100)
@@ -75,9 +77,9 @@ class Document(models.Model):
     description = models.TextField(blank=True)
     fichier_pdf = models.FileField(
         upload_to='documents/pdfs/%Y/%m/%d/',
-        validators=[FileExtensionValidator(allowed_extensions=['pdf'])]
+        validators=[validate_pdf_file, validate_file_size]
     )
-    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='documents')
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, null=True, blank=True, related_name='documents')
     enseignant = models.ForeignKey(Enseignant, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
     annee_scolaire = models.ForeignKey(AnneeScolaire, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
     categorie = models.ForeignKey(CategorieDocument, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
@@ -87,6 +89,7 @@ class Document(models.Model):
     nombre_vues = models.PositiveIntegerField(default=0)
     taille_fichier = models.PositiveIntegerField(default=0, help_text="Taille en octets")
     nombre_pages = models.PositiveIntegerField(default=0)
+    image_apercu = models.ImageField(upload_to='documents/thumbnails/%Y/%m/%d/', blank=True, null=True)
     est_public = models.BooleanField(default=True)
     mots_cles = models.CharField(max_length=500, blank=True, help_text="Mots-clés séparés par des virgules")
     upload_par = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, related_name='documents_uploades')
@@ -95,11 +98,50 @@ class Document(models.Model):
         return self.titre
 
     def save(self, *args, **kwargs):
+        # Update size
         if self.fichier_pdf:
             try:
                 self.taille_fichier = self.fichier_pdf.size
             except Exception:
                 pass
+
+        # Call super save first to ensure file is saved to disk if it's a new upload
+        # (This makes accessing .path safer for utils)
+        # However, if we want to modify fields like nombre_pages, we should do it before?
+        # If we do it after, we need to save again.
+        
+        # Strategy:
+        # 1. If file is present and we can read it (e.g. UploadedFile), extract metadata before save.
+        # 2. Thumbnail needs file to be readable.
+        
+        # Let's try to do it before super().save() if possible, or handle the path issue.
+        # If self.fichier_pdf is an UploadedFile (in memory or temp), utils handle it.
+        # If it's already saved, it has a path.
+        
+        if self.fichier_pdf:
+            try:
+                # Extract metadata
+                if not self.nombre_pages:
+                    metadata = extract_pdf_metadata(self.fichier_pdf)
+                    if metadata.get('pages'):
+                        self.nombre_pages = metadata['pages']
+                    if not self.mots_cles and metadata.get('keywords'):
+                        self.mots_cles = metadata['keywords'][:500]
+            except Exception as e:
+                print(f"Metadata extraction failed: {e}")
+
+            try:
+                # Generate thumbnail if missing
+                if not self.image_apercu:
+                    thumb_content = generate_pdf_thumbnail(self.fichier_pdf, output_path=None)
+                    if thumb_content:
+                        # Construct a filename for the thumbnail
+                        pdf_name = os.path.basename(self.fichier_pdf.name)
+                        thumb_name = os.path.splitext(pdf_name)[0] + '_thumb.png'
+                        self.image_apercu.save(thumb_name, ContentFile(thumb_content), save=False)
+            except Exception as e:
+                print(f"Thumbnail generation failed: {e}")
+
         super().save(*args, **kwargs)
 
     @property
@@ -153,3 +195,12 @@ class Consultation(models.Model):
         ordering = ['-date_consultation']
         verbose_name = "Consultation"
         verbose_name_plural = "Consultations"
+
+class Profile(models.Model):
+    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='profile')
+    avatar = models.ImageField(upload_to='profiles/avatars/', default='profiles/default_avatar.png', blank=True)
+    bio = models.TextField(max_length=500, blank=True)
+    filiere = models.ForeignKey(Filiere, on_delete=models.SET_NULL, null=True, blank=True)
+    
+    def __str__(self):
+        return f'{self.user.username} Profile'

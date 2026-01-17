@@ -1,20 +1,106 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Recherche</h1>
-  <form method="get" class="mb-6">
-    <input type="text" name="q" value="{{ query }}" class="w-full px-4 py-2 rounded border dark:bg-gray-800 dark:text-white" placeholder="Rechercher...">
-  </form>
-  <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ total_results }} résultat(s)</p>
-  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-    {% for doc in documents %}
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-      <h2 class="font-semibold text-gray-900 dark:text-white"><a href="{{ doc.get_absolute_url }}">{{ doc.titre }}</a></h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400">{{ doc.module.nom }}{% if doc.categorie %} • {{ doc.categorie.nom }}{% endif %}</p>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-3xl mx-auto mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Recherche</h1>
+        
+        <form method="get" class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+            <div class="flex gap-4">
+                <div class="flex-1">
+                    {{ form.q.errors }}
+                    <input type="text" name="q" value="{{ form.q.value|default:'' }}" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Mots-clés, titre, module...">
+                </div>
+                <button type="submit" class="px-6 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                    Rechercher
+                </button>
+            </div>
+        </form>
     </div>
-    {% empty %}
-    <p class="text-gray-600 dark:text-gray-400">Aucun résultat.</p>
-    {% endfor %}
-  </div>
+
+    {% if query %}
+    <div class="mb-6">
+        <p class="text-sm text-gray-600 dark:text-gray-400">
+            {{ results.paginator.count }} résultat(s) pour "{{ query }}"
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for doc in results %}
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-all">
+            <div class="p-6">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-primary-100 text-primary-600 dark:bg-primary-900 dark:text-primary-400">
+                            <i class="fas fa-file-pdf"></i>
+                        </span>
+                    </div>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ doc.date_upload|date:"d/m/Y" }}
+                    </span>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
+                    <a href="{{ doc.get_absolute_url }}" class="hover:text-primary-600 transition-colors">
+                        {{ doc.titre }}
+                    </a>
+                </h3>
+                
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
+                    {{ doc.description|default:"Aucune description." }}
+                </p>
+                
+                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-700 pt-4">
+                    <span class="truncate max-w-[50%]">{{ doc.module.nom }}</span>
+                    <span>{{ doc.categorie.nom }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        {% if query %}
+        <div class="col-span-full text-center py-12">
+            <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
+                <i class="fas fa-search text-gray-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Aucun résultat trouvé</h3>
+            <p class="text-gray-500 dark:text-gray-400 mt-2">Essayez d'autres mots-clés ou vérifiez l'orthographe.</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if results.has_other_pages %}
+    <div class="mt-8 flex justify-center">
+        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+            {% if results.has_previous %}
+            <a href="?q={{ query }}&page={{ results.previous_page_number }}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <span class="sr-only">Précédent</span>
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            {% endif %}
+
+            {% for i in results.paginator.page_range %}
+                {% if results.number == i %}
+                <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-primary-50 dark:bg-primary-900 text-sm font-medium text-primary-600 dark:text-primary-200">
+                    {{ i }}
+                </span>
+                {% else %}
+                <a href="?q={{ query }}&page={{ i }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+                    {{ i }}
+                </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if results.has_next %}
+            <a href="?q={{ query }}&page={{ results.next_page_number }}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <span class="sr-only">Suivant</span>
+                <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

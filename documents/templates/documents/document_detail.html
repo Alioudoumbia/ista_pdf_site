@@ -46,16 +46,59 @@
                         <i class="fas fa-download mr-1.5"></i> Télécharger
                     </a>
                 </div>
-                <div class="aspect-w-16 aspect-h-9 h-[600px] bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
-                    <iframe src="{{ document.fichier_pdf.url }}" class="w-full h-full" title="PDF Viewer">
-                        <p>Votre navigateur ne supporte pas l'affichage des PDF. <a href="{{ document.fichier_pdf.url }}">Téléchargez-le ici</a>.</p>
-                    </iframe>
+                <div class="aspect-w-16 aspect-h-9 h-[400px] md:h-[600px] bg-gray-100 dark:bg-gray-900 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                    {% if document.fichier_pdf %}
+                        <iframe src="{{ document.fichier_pdf.url }}" class="w-full h-full" title="PDF Viewer">
+                            <p>Votre navigateur ne supporte pas l'affichage des PDF. 
+                                <a href="{{ document.fichier_pdf.url }}" target="_blank" class="text-primary-600 hover:text-primary-500">
+                                    Téléchargez-le ici
+                                </a>.
+                            </p>
+                        </iframe>
+                    {% else %}
+                        <div class="flex items-center justify-center h-full text-gray-500">
+                            <p>Fichier PDF non disponible.</p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
             <!-- Description & Details -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden p-6 mb-8">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">{{ document.titre }}</h1>
+                <div class="flex justify-between items-start mb-4">
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ document.titre }}</h1>
+                    {% if document.fichier_pdf %}
+                    <div class="flex space-x-2">
+                        <button onclick="shareDocument()" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md shadow-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            <i class="fas fa-share-alt mr-2"></i> Partager
+                        </button>
+                        <a href="{{ document.fichier_pdf.url }}" download class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            <i class="fas fa-download mr-2"></i> Télécharger
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <script>
+                function shareDocument() {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: '{{ document.titre|escapejs }}',
+                            text: 'Découvrez ce document sur ISTA TechnoLab PDF : {{ document.description|truncatechars:100|escapejs }}',
+                            url: window.location.href,
+                        })
+                        .then(() => console.log('Successful share'))
+                        .catch((error) => console.log('Error sharing', error));
+                    } else {
+                        // Fallback: Copy to clipboard
+                        navigator.clipboard.writeText(window.location.href).then(function() {
+                            alert('Lien copié dans le presse-papier !');
+                        }, function(err) {
+                            console.error('Async: Could not copy text: ', err);
+                        });
+                    }
+                }
+                </script>
                 
                 <div class="prose dark:prose-invert max-w-none mb-6 text-gray-600 dark:text-gray-300">
                     {{ document.description|linebreaks|default:"Aucune description disponible." }}
@@ -97,6 +140,10 @@
                         <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.categorie.nom }}</dd>
                     </div>
                     <div class="flex justify-between">
+                        <dt class="text-sm text-gray-500 dark:text-gray-400">Pages</dt>
+                        <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.nombre_pages|default:"-" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
                         <dt class="text-sm text-gray-500 dark:text-gray-400">Vues</dt>
                         <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.nombre_vues }}</dd>
                     </div>
@@ -113,11 +160,11 @@
             </div>
 
             <!-- Related Documents -->
-            {% if related_documents %}
+            {% if documents_similaires %}
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Dans le même module</h3>
                 <div class="space-y-4">
-                    {% for related in related_documents %}
+                    {% for related in documents_similaires %}
                     <a href="{% url 'documents:document_detail' pk=related.pk %}" class="block group">
                         <div class="flex items-start">
                             <div class="flex-shrink-0">
